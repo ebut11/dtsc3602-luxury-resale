@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resale Lab | SouthPark Value Checker</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><a href="./">Resale Lab</a><a href="https://github.com/ebut11/dtsc3602-luxury-resale">Project repository ↗</a></header>
+<main>
+<section class="intro">
+<p class="eyebrow">SOUTHPARK · CHARLOTTE</p>
+<h1>Luxury Resale<br>Value Checker</h1>
+<p>Estimate a Rebag asking price for a luxury item and compare its share of retail price with the brand’s typical listing.</p>
+</section>
+<div class="layout">
+<form id="listing">
+<h2>Item details</h2>
+<label>Brand <select name="brand"></select></label>
+<label>Item type <select name="item_type"></select></label>
+<label>Condition <select name="condition"></select></label>
+<label>Item age <select name="age_band" aria-describedby="age-help"></select></label>
+<p class="hint" id="age-help">Choose Unknown if you don’t know the age. The training data only has decoded ages for Louis Vuitton and Chanel.</p>
+<label>Estimated retail price (USD)
+<input name="estimated_retail_price" type="number" min="0.01" max="500000" step="0.01" required value="2000">
+</label>
+<button type="submit">Get estimate</button>
+</form>
+<section class="result" aria-labelledby="result-title">
+<h2 id="result-title">Estimated asking price</h2>
+<p id="status" role="status">Enter an item’s details to get a live estimate.</p>
+<p id="error" role="alert" hidden></p>
+<div id="prediction" hidden>
+<p id="price" class="price"></p>
+<p id="percentage"></p>
+<dl><dt id="comparison-label">Training brand median</dt><dd id="baseline"></dd></dl>
+<ul id="warnings" hidden></ul>
+</div>
+<p class="hint">Estimates reflect advertised Rebag asking prices. Actual sale prices may differ.</p>
+</section>
+</div>
+</main>
+</body>
+</html>
