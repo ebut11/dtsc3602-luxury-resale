@@ -81,6 +81,45 @@ uv run python scripts/parse_rebag.py raw/rebag data
 
 `crawl_shopify.py` downloads the feed 250 listings per page, waiting 1.5 seconds between requests. Shopify stops at page 100, so the crawl returns up to 25,000 listings. `parse_rebag.py` turns the raw pages into the CSV.
 
+## Fitted pipeline and API (D4)
+
+The D3 model (ridge regression) is saved as a fitted scikit-learn Pipeline and served with FastAPI on Modal. Code, artifact, tests and rebuild steps are in [`d4/`](d4/README.md).
+
+- API: https://ebut11--luxury-resale-d4-web.us-east.modal.run
+- Docs: https://ebut11--luxury-resale-d4-web.us-east.modal.run/docs
+
+## Website and API tests (D5)
+
+**Live website:** https://dtsc3602-luxury-resale1.vercel.app/
+
+The website's files are at the repository root: `index.html`, `app.js`, `styles.css`, `brand-medians.json` and `vercel.json`. Vercel serves them as a static site. The older `frontend/` folder is the earlier checker from D2 and doesn't call the API.
+
+How the site works:
+- **Inputs:** brand, item type, condition, age band (or Unknown) and estimated retail price.
+- **Prediction:** it sends them to the live Modal API (`POST /predict`) and shows the estimated asking price, the % of retail and any warnings.
+- **Comparison:** it shows the brand's training median for comparison, from `brand-medians.json`.
+- **Waiting and errors:** a loading message is shown, and the form is disabled while it waits. Separate messages explain invalid input (422), the service being unavailable, timeouts and network errors, and the form can be resubmitted.
+
+### API tests (Postman)
+
+[`d5/D5_Luxury_Resale.postman_collection.json`](d5/D5_Luxury_Resale.postman_collection.json) has 7 requests and 24 assertions. Its `baseUrl` variable points to the deployed API.
+
+| Request | Checks |
+|---|---|
+| `GET /health` | HTTP 200; model is loaded |
+| `GET /pipeline/info` | HTTP 200; artifact scikit-learn version matches the server; steps are prepare → encode → model; lists the five inputs and the training size |
+| `POST /predict` (Gucci, unknown age) | HTTP 200; percentage within the 0–83.3% cap; dollar amount agrees with the percentage; warning and cap fields present; matches the D4 reference result |
+| `POST /predict` (Louis Vuitton, 6–10 years) | HTTP 200; percentage within the cap; dollar amount agrees; warning and cap fields present |
+| `POST /predict` (Breitling watch) | HTTP 200; percentage within the cap; dollar amount agrees; warning and cap fields present; warns about sparse brand and item-type data |
+| `POST /predict` with retail price 0 | HTTP 422; error names `estimated_retail_price` |
+| `POST /predict` with no condition | HTTP 422; error names `condition` |
+
+To run the tests:
+- **In Postman:** import the collection and run it with the Collection Runner.
+- **From the command line:** `npx newman run d5/D5_Luxury_Resale.postman_collection.json`
+
+The latest run against the deployed API passed all 24 assertions, with 0 failures. The output is in [`d5/newman_results.txt`](d5/newman_results.txt), and the full JSON report is in [`d5/newman_results.json`](d5/newman_results.json).
+
 ## AI disclosure
 
 The data collection, cleaning and audit scripts were written with Claude Code (Anthropic), within the course AI policy.

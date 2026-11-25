@@ -1,0 +1,290 @@
+{
+  "info": {
+    "name": "DTSC 3602 D5 Luxury Resale API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://ebut11--luxury-resale-d4-web.us-east.modal.run",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health and model readiness",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Model is loaded\", function () { pm.expect(pm.response.json().model_loaded).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pipeline information",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/pipeline/info",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pipeline",
+            "info"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Artifact scikit-learn version matches the server\", function () { const r = pm.response.json(); pm.expect(r.sklearn_version).to.be.a(\"string\"); pm.expect(r.sklearn_version).to.eql(r.server_sklearn_version); });",
+              "pm.test(\"Pipeline steps are prepare, encode, model\", function () { pm.expect(pm.response.json().steps).to.eql([\"prepare\", \"encode\", \"model\"]); });",
+              "pm.test(\"Lists the five model inputs and the training size\", function () { const r = pm.response.json(); pm.expect(r.raw_features).to.eql([\"brand\", \"item_type\", \"condition\", \"age_band\", \"estimated_retail_price\"]); pm.expect(r.training_rows).to.be.above(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gucci handbag with unknown age",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"brand\": \"Gucci\",\n  \"item_type\": \"Handbag\",\n  \"condition\": \"Very Good\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 2000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Returns a finite percentage within the deployed cap\", function () { const p = pm.response.json().predicted_percentage; pm.expect(Number.isFinite(p)).to.be.true; pm.expect(p).to.be.within(0, 83.3); });",
+              "pm.test(\"Dollar estimate agrees with the returned percentage\", function () { const r = pm.response.json(); pm.expect(r.predicted_asking_price).to.be.closeTo(2000 * r.predicted_percentage / 100, 0.00501); });",
+              "pm.test(\"Returns warning and cap fields\", function () { const r = pm.response.json(); pm.expect(r.warnings).to.be.an(\"array\"); pm.expect(r.capped).to.be.a(\"boolean\"); });",
+              "pm.test(\"Matches the D4 reference result\", function () { pm.expect(pm.response.json().predicted_asking_price).to.be.closeTo(1139.20, 0.005); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Louis Vuitton handbag with known age",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"brand\": \"Louis Vuitton\",\n  \"item_type\": \"Handbag\",\n  \"condition\": \"Excellent\",\n  \"age_band\": \"6-10\",\n  \"estimated_retail_price\": 2030\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Returns a finite percentage within the deployed cap\", function () { const p = pm.response.json().predicted_percentage; pm.expect(Number.isFinite(p)).to.be.true; pm.expect(p).to.be.within(0, 83.3); });",
+              "pm.test(\"Dollar estimate agrees with the returned percentage\", function () { const r = pm.response.json(); pm.expect(r.predicted_asking_price).to.be.closeTo(2030 * r.predicted_percentage / 100, 0.00501); });",
+              "pm.test(\"Returns warning and cap fields\", function () { const r = pm.response.json(); pm.expect(r.warnings).to.be.an(\"array\"); pm.expect(r.capped).to.be.a(\"boolean\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Low data brand and watch warning",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"brand\": \"Breitling\",\n  \"item_type\": \"Watch\",\n  \"condition\": \"Very Good\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 4000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Returns a finite percentage within the deployed cap\", function () { const p = pm.response.json().predicted_percentage; pm.expect(Number.isFinite(p)).to.be.true; pm.expect(p).to.be.within(0, 83.3); });",
+              "pm.test(\"Dollar estimate agrees with the returned percentage\", function () { const r = pm.response.json(); pm.expect(r.predicted_asking_price).to.be.closeTo(4000 * r.predicted_percentage / 100, 0.00501); });",
+              "pm.test(\"Returns warning and cap fields\", function () { const r = pm.response.json(); pm.expect(r.warnings).to.be.an(\"array\"); pm.expect(r.capped).to.be.a(\"boolean\"); });",
+              "pm.test(\"Explains sparse brand and item type coverage\", function () { const w = pm.response.json().warnings.join(\" \"); pm.expect(w).to.include(\"Breitling\"); pm.expect(w).to.include(\"handbags\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rejects zero retail price",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"brand\": \"Gucci\",\n  \"item_type\": \"Handbag\",\n  \"condition\": \"Very Good\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Names estimated_retail_price in the validation response\", function () { pm.expect(pm.response.json().detail.some(error => error.loc.includes(\"estimated_retail_price\"))).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rejects a missing condition",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"brand\": \"Gucci\",\n  \"item_type\": \"Handbag\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 2000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Names condition in the validation response\", function () { pm.expect(pm.response.json().detail.some(error => error.loc.includes(\"condition\"))).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

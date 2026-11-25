@@ -1,0 +1,68 @@
+newman
+
+DTSC 3602 D5 Luxury Resale API
+
+→ Health and model readiness
+  GET https://ebut11--luxury-resale-d4-web.us-east.modal.run/health [200 OK, 283B, 7.1s]
+  √  HTTP 200
+  √  Model is loaded
+
+→ Pipeline information
+  GET https://ebut11--luxury-resale-d4-web.us-east.modal.run/pipeline/info [200 OK, 1.33kB, 195ms]
+  √  HTTP 200
+  √  Artifact scikit-learn version matches the server
+  √  Pipeline steps are prepare, encode, model
+  √  Lists the five model inputs and the training size
+
+→ Gucci handbag with unknown age
+  POST https://ebut11--luxury-resale-d4-web.us-east.modal.run/predict [200 OK, 323B, 146ms]
+  √  HTTP 200
+  √  Returns a finite percentage within the deployed cap
+  √  Dollar estimate agrees with the returned percentage
+  √  Returns warning and cap fields
+  √  Matches the D4 reference result
+
+→ Louis Vuitton handbag with known age
+  POST https://ebut11--luxury-resale-d4-web.us-east.modal.run/predict [200 OK, 324B, 93ms]
+  √  HTTP 200
+  √  Returns a finite percentage within the deployed cap
+  √  Dollar estimate agrees with the returned percentage
+  √  Returns warning and cap fields
+
+→ Low data brand and watch warning
+  POST https://ebut11--luxury-resale-d4-web.us-east.modal.run/predict [200 OK, 486B, 91ms]
+  √  HTTP 200
+  √  Returns a finite percentage within the deployed cap
+  √  Dollar estimate agrees with the returned percentage
+  √  Returns warning and cap fields
+  √  Explains sparse brand and item type coverage
+
+→ Rejects zero retail price
+  POST https://ebut11--luxury-resale-d4-web.us-east.modal.run/predict [422 Unprocessable Entity, 393B, 80ms]
+  √  HTTP 422
+  √  Names estimated_retail_price in the validation response
+
+→ Rejects a missing condition
+  POST https://ebut11--luxury-resale-d4-web.us-east.modal.run/predict [422 Unprocessable Entity, 426B, 84ms]
+  √  HTTP 422
+  √  Names condition in the validation response
+
+┌─────────────────────────┬────────────────────┬───────────────────┐
+│                         │           executed │            failed │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              iterations │                  1 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│                requests │                  7 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│            test-scripts │                  7 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│      prerequest-scripts │                  0 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              assertions │                 24 │                 0 │
+├─────────────────────────┴────────────────────┴───────────────────┤
+│ total run duration: 8.6s                                         │
+├──────────────────────────────────────────────────────────────────┤
+│ total data received: 1.9kB (approx)                              │
+├──────────────────────────────────────────────────────────────────┤
+│ average response time: 1124ms [min: 80ms, max: 7.1s, s.d.: 2.4s] │
+└──────────────────────────────────────────────────────────────────┘

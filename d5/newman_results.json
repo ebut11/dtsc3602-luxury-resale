@@ -1,0 +1,3576 @@
+{
+  "collection": {
+    "item": [
+      {
+        "id": "bf0c6868-2f5b-4bcb-8761-b055c97b4fdc",
+        "name": "Health and model readiness",
+        "request": {
+          "url": {
+            "path": [
+              "health"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "3ef0feb7-c1ca-45d2-a682-2976330ca29e",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                "pm.test(\"Model is loaded\", function () { pm.expect(pm.response.json().model_loaded).to.be.true; });"
+              ],
+              "_lastExecutionId": "2b5f95e1-dd0a-48fa-bbfb-872a4a14f96b"
+            }
+          }
+        ]
+      },
+      {
+        "id": "22ff3417-343a-42e7-a58e-b62e61acc4d1",
+        "name": "Pipeline information",
+        "request": {
+          "url": {
+            "path": [
+              "pipeline",
+              "info"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "fe9e9207-79ea-4f32-9fd8-0d997b2bf0bf",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                "pm.test(\"Artifact scikit-learn version matches the server\", function () { const r = pm.response.json(); pm.expect(r.sklearn_version).to.be.a(\"string\"); pm.expect(r.sklearn_version).to.eql(r.server_sklearn_version); });",
+                "pm.test(\"Pipeline steps are prepare, encode, model\", function () { pm.expect(pm.response.json().steps).to.eql([\"prepare\", \"encode\", \"model\"]); });",
+                "pm.test(\"Lists the five model inputs and the training size\", function () { const r = pm.response.json(); pm.expect(r.raw_features).to.eql([\"brand\", \"item_type\", \"condition\", \"age_band\", \"estimated_retail_price\"]); pm.expect(r.training_rows).to.be.above(0); });"
+              ],
+              "_lastExecutionId": "33b71abc-d82d-4bcb-bc75-2ad136846545"
+            }
+          }
+        ]
+      },
+      {
+        "id": "590c850d-4548-49ca-b27c-4e16f4fb5555",
+        "name": "Gucci handbag with unknown age",
+        "request": {
+          "url": {
+            "path": [
+              "predict"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"brand\": \"Gucci\",\n  \"item_type\": \"Handbag\",\n  \"condition\": \"Very Good\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 2000\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "c806b8ba-f08d-4ffe-bf1e-a603c8c0046f",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                "pm.test(\"Returns a finite percentage within the deployed cap\", function () { const p = pm.response.json().predicted_percentage; pm.expect(Number.isFinite(p)).to.be.true; pm.expect(p).to.be.within(0, 83.3); });",
+                "pm.test(\"Dollar estimate agrees with the returned percentage\", function () { const r = pm.response.json(); pm.expect(r.predicted_asking_price).to.be.closeTo(2000 * r.predicted_percentage / 100, 0.00501); });",
+                "pm.test(\"Returns warning and cap fields\", function () { const r = pm.response.json(); pm.expect(r.warnings).to.be.an(\"array\"); pm.expect(r.capped).to.be.a(\"boolean\"); });",
+                "pm.test(\"Matches the D4 reference result\", function () { pm.expect(pm.response.json().predicted_asking_price).to.be.closeTo(1139.20, 0.005); });"
+              ],
+              "_lastExecutionId": "2ef9c830-0fe2-43a0-bb2f-41c9308e8c1f"
+            }
+          }
+        ]
+      },
+      {
+        "id": "21c08f50-e825-4f08-a766-2d11c0d60dc2",
+        "name": "Louis Vuitton handbag with known age",
+        "request": {
+          "url": {
+            "path": [
+              "predict"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"brand\": \"Louis Vuitton\",\n  \"item_type\": \"Handbag\",\n  \"condition\": \"Excellent\",\n  \"age_band\": \"6-10\",\n  \"estimated_retail_price\": 2030\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "6b2b0e07-a02a-49b9-87f3-f11f197c4085",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                "pm.test(\"Returns a finite percentage within the deployed cap\", function () { const p = pm.response.json().predicted_percentage; pm.expect(Number.isFinite(p)).to.be.true; pm.expect(p).to.be.within(0, 83.3); });",
+                "pm.test(\"Dollar estimate agrees with the returned percentage\", function () { const r = pm.response.json(); pm.expect(r.predicted_asking_price).to.be.closeTo(2030 * r.predicted_percentage / 100, 0.00501); });",
+                "pm.test(\"Returns warning and cap fields\", function () { const r = pm.response.json(); pm.expect(r.warnings).to.be.an(\"array\"); pm.expect(r.capped).to.be.a(\"boolean\"); });"
+              ],
+              "_lastExecutionId": "28f6e66e-9a03-44a5-a458-a8b22a9289d6"
+            }
+          }
+        ]
+      },
+      {
+        "id": "8a1e25fb-4f90-441e-a384-b7919af11e10",
+        "name": "Low data brand and watch warning",
+        "request": {
+          "url": {
+            "path": [
+              "predict"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"brand\": \"Breitling\",\n  \"item_type\": \"Watch\",\n  \"condition\": \"Very Good\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 4000\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "0c0d06a2-70d2-4fef-bb8a-a224c238227a",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                "pm.test(\"Returns a finite percentage within the deployed cap\", function () { const p = pm.response.json().predicted_percentage; pm.expect(Number.isFinite(p)).to.be.true; pm.expect(p).to.be.within(0, 83.3); });",
+                "pm.test(\"Dollar estimate agrees with the returned percentage\", function () { const r = pm.response.json(); pm.expect(r.predicted_asking_price).to.be.closeTo(4000 * r.predicted_percentage / 100, 0.00501); });",
+                "pm.test(\"Returns warning and cap fields\", function () { const r = pm.response.json(); pm.expect(r.warnings).to.be.an(\"array\"); pm.expect(r.capped).to.be.a(\"boolean\"); });",
+                "pm.test(\"Explains sparse brand and item type coverage\", function () { const w = pm.response.json().warnings.join(\" \"); pm.expect(w).to.include(\"Breitling\"); pm.expect(w).to.include(\"handbags\"); });"
+              ],
+              "_lastExecutionId": "0de5b070-dca1-40ff-b140-700a5ea36b68"
+            }
+          }
+        ]
+      },
+      {
+        "id": "0d7e2124-7eba-4c0f-b7f8-f28f3bebffa6",
+        "name": "Rejects zero retail price",
+        "request": {
+          "url": {
+            "path": [
+              "predict"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"brand\": \"Gucci\",\n  \"item_type\": \"Handbag\",\n  \"condition\": \"Very Good\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 0\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "0e0955c3-b56b-4104-902c-4ee1bf44c42b",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
+                "pm.test(\"Names estimated_retail_price in the validation response\", function () { pm.expect(pm.response.json().detail.some(error => error.loc.includes(\"estimated_retail_price\"))).to.be.true; });"
+              ],
+              "_lastExecutionId": "6ceb1fd5-19bb-4114-91b2-0f88fb0b70c1"
+            }
+          }
+        ]
+      },
+      {
+        "id": "6662566e-81f5-47c8-bb3f-4e24545e20ba",
+        "name": "Rejects a missing condition",
+        "request": {
+          "url": {
+            "path": [
+              "predict"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"brand\": \"Gucci\",\n  \"item_type\": \"Handbag\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 2000\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "711453c7-32bc-4a7f-823b-34fd4b97b9f7",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
+                "pm.test(\"Names condition in the validation response\", function () { pm.expect(pm.response.json().detail.some(error => error.loc.includes(\"condition\"))).to.be.true; });"
+              ],
+              "_lastExecutionId": "bd9e7395-a15f-4e5d-bdf2-c3daa6d7fb0d"
+            }
+          }
+        ]
+      }
+    ],
+    "event": [],
+    "variable": [
+      {
+        "type": "string",
+        "value": "https://ebut11--luxury-resale-d4-web.us-east.modal.run",
+        "key": "baseUrl"
+      }
+    ],
+    "info": {
+      "_postman_id": "9ae18aaa-5d47-4986-8be8-1af7e9595c00",
+      "name": "DTSC 3602 D5 Luxury Resale API",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    }
+  },
+  "environment": {
+    "id": "06e2e2c9-3912-4e9f-a0f7-c65c3d5a82e4",
+    "values": []
+  },
+  "globals": {
+    "id": "0e58c958-16c3-4d95-953a-7f3ea38fb058",
+    "values": []
+  },
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 7,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 7,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 7,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 7,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 7,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 24,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 7,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 1124,
+      "responseMin": 80,
+      "responseMax": 7179,
+      "responseSd": 2472.249871791164,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1795581385854,
+      "completed": 1795581394531
+    },
+    "executions": [
+      {
+        "cursor": {
+          "position": 0,
+          "iteration": 0,
+          "length": 7,
+          "cycles": 1,
+          "empty": false,
+          "eof": false,
+          "bof": true,
+          "cr": false,
+          "ref": "1869d65f-01b1-4bf5-adb5-fb1017c3342f",
+          "httpRequestId": "dd923f56-ab4f-4fe4-b39c-f343b33d7822"
+        },
+        "item": {
+          "id": "bf0c6868-2f5b-4bcb-8761-b055c97b4fdc",
+          "name": "Health and model readiness",
+          "request": {
+            "url": {
+              "path": [
+                "health"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "3ef0feb7-c1ca-45d2-a682-2976330ca29e",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Model is loaded\", function () { pm.expect(pm.response.json().model_loaded).to.be.true; });"
+                ],
+                "_lastExecutionId": "2b5f95e1-dd0a-48fa-bbfb-872a4a14f96b"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "https",
+            "path": [
+              "health"
+            ],
+            "host": [
+              "ebut11--luxury-resale-d4-web",
+              "us-east",
+              "modal",
+              "run"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "e511e972-e216-4f16-8966-3bd67b35a1b1",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "ebut11--luxury-resale-d4-web.us-east.modal.run",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "2b19daa9-c519-492a-bdd4-4a12a30f20b8",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Alt-Svc",
+              "value": "h3=\":443\"; ma=2592000"
+            },
+            {
+              "key": "Content-Length",
+              "value": "51"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 25 Nov 2026 04:36:33 GMT"
+            },
+            {
+              "key": "Modal-Function-Call-Id",
+              "value": "fc-01M88FV7J7ES5KD4H8GFBM876Z"
+            },
+            {
+              "key": "Vary",
+              "value": "Origin"
+            },
+            {
+              "key": "Vary",
+              "value": "accept-encoding"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              114,
+              101,
+              97,
+              100,
+              121,
+              34,
+              44,
+              34,
+              109,
+              111,
+              100,
+              101,
+              108,
+              95,
+              108,
+              111,
+              97,
+              100,
+              101,
+              100,
+              34,
+              58,
+              116,
+              114,
+              117,
+              101,
+              44,
+              34,
+              101,
+              114,
+              114,
+              111,
+              114,
+              34,
+              58,
+              110,
+              117,
+              108,
+              108,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 7179,
+          "responseSize": 51
+        },
+        "id": "bf0c6868-2f5b-4bcb-8761-b055c97b4fdc",
+        "assertions": [
+          {
+            "assertion": "HTTP 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Model is loaded",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "fc0ee5ed-961b-4922-8612-40dfb5b073f0",
+          "length": 7,
+          "cycles": 1,
+          "position": 1,
+          "iteration": 0,
+          "httpRequestId": "b9247aeb-8707-4129-bc18-32392a71c14d"
+        },
+        "item": {
+          "id": "22ff3417-343a-42e7-a58e-b62e61acc4d1",
+          "name": "Pipeline information",
+          "request": {
+            "url": {
+              "path": [
+                "pipeline",
+                "info"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "fe9e9207-79ea-4f32-9fd8-0d997b2bf0bf",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Artifact scikit-learn version matches the server\", function () { const r = pm.response.json(); pm.expect(r.sklearn_version).to.be.a(\"string\"); pm.expect(r.sklearn_version).to.eql(r.server_sklearn_version); });",
+                  "pm.test(\"Pipeline steps are prepare, encode, model\", function () { pm.expect(pm.response.json().steps).to.eql([\"prepare\", \"encode\", \"model\"]); });",
+                  "pm.test(\"Lists the five model inputs and the training size\", function () { const r = pm.response.json(); pm.expect(r.raw_features).to.eql([\"brand\", \"item_type\", \"condition\", \"age_band\", \"estimated_retail_price\"]); pm.expect(r.training_rows).to.be.above(0); });"
+                ],
+                "_lastExecutionId": "33b71abc-d82d-4bcb-bc75-2ad136846545"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "https",
+            "path": [
+              "pipeline",
+              "info"
+            ],
+            "host": [
+              "ebut11--luxury-resale-d4-web",
+              "us-east",
+              "modal",
+              "run"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "c4d2b972-69be-48c1-a124-6cf7dc3db55b",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "ebut11--luxury-resale-d4-web.us-east.modal.run",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "a54b266a-7244-4bd7-aed5-0b225ac20860",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Alt-Svc",
+              "value": "h3=\":443\"; ma=2592000"
+            },
+            {
+              "key": "Content-Length",
+              "value": "1092"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 25 Nov 2026 04:36:33 GMT"
+            },
+            {
+              "key": "Modal-Function-Call-Id",
+              "value": "fc-01M88FVEF00F8RBZZ11ZRP16SX"
+            },
+            {
+              "key": "Vary",
+              "value": "Origin"
+            },
+            {
+              "key": "Vary",
+              "value": "accept-encoding"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              109,
+              111,
+              100,
+              101,
+              108,
+              95,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              108,
+              117,
+              120,
+              117,
+              114,
+              121,
+              45,
+              97,
+              115,
+              107,
+              105,
+              110,
+              103,
+              45,
+              114,
+              97,
+              116,
+              105,
+              111,
+              45,
+              114,
+              105,
+              100,
+              103,
+              101,
+              34,
+              44,
+              34,
+              109,
+              111,
+              100,
+              101,
+              108,
+              95,
+              118,
+              101,
+              114,
+              115,
+              105,
+              111,
+              110,
+              34,
+              58,
+              34,
+              49,
+              46,
+              49,
+              46,
+              48,
+              34,
+              44,
+              34,
+              98,
+              117,
+              105,
+              108,
+              116,
+              95,
+              97,
+              116,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              54,
+              45,
+              49,
+              49,
+              45,
+              49,
+              57,
+              84,
+              49,
+              56,
+              58,
+              53,
+              51,
+              58,
+              49,
+              52,
+              43,
+              48,
+              48,
+              58,
+              48,
+              48,
+              34,
+              44,
+              34,
+              115,
+              107,
+              108,
+              101,
+              97,
+              114,
+              110,
+              95,
+              118,
+              101,
+              114,
+              115,
+              105,
+              111,
+              110,
+              34,
+              58,
+              34,
+              49,
+              46,
+              57,
+              46,
+              49,
+              34,
+              44,
+              34,
+              112,
+              121,
+              116,
+              104,
+              111,
+              110,
+              95,
+              118,
+              101,
+              114,
+              115,
+              105,
+              111,
+              110,
+              34,
+              58,
+              34,
+              51,
+              46,
+              49,
+              52,
+              46,
+              51,
+              34,
+              44,
+              34,
+              115,
+              116,
+              101,
+              112,
+              115,
+              34,
+              58,
+              91,
+              34,
+              112,
+              114,
+              101,
+              112,
+              97,
+              114,
+              101,
+              34,
+              44,
+              34,
+              101,
+              110,
+              99,
+              111,
+              100,
+              101,
+              34,
+              44,
+              34,
+              109,
+              111,
+              100,
+              101,
+              108,
+              34,
+              93,
+              44,
+              34,
+              114,
+              97,
+              119,
+              95,
+              102,
+              101,
+              97,
+              116,
+              117,
+              114,
+              101,
+              115,
+              34,
+              58,
+              91,
+              34,
+              98,
+              114,
+              97,
+              110,
+              100,
+              34,
+              44,
+              34,
+              105,
+              116,
+              101,
+              109,
+              95,
+              116,
+              121,
+              112,
+              101,
+              34,
+              44,
+              34,
+              99,
+              111,
+              110,
+              100,
+              105,
+              116,
+              105,
+              111,
+              110,
+              34,
+              44,
+              34,
+              97,
+              103,
+              101,
+              95,
+              98,
+              97,
+              110,
+              100,
+              34,
+              44,
+              34,
+              101,
+              115,
+              116,
+              105,
+              109,
+              97,
+              116,
+              101,
+              100,
+              95,
+              114,
+              101,
+              116,
+              97,
+              105,
+              108,
+              95,
+              112,
+              114,
+              105,
+              99,
+              101,
+              34,
+              93,
+              44,
+              34,
+              116,
+              97,
+              114,
+              103,
+              101,
+              116,
+              34,
+              58,
+              34,
+              97,
+              115,
+              107,
+              105,
+              110,
+              103,
+              95,
+              112,
+              114,
+              105,
+              99,
+              101,
+              95,
+              114,
+              97,
+              116,
+              105,
+              111,
+              58,
+              32,
+              82,
+              101,
+              98,
+              97,
+              103,
+              32,
+              97,
+              115,
+              107,
+              105,
+              110,
+              103,
+              32,
+              112,
+              114,
+              105,
+              99,
+              101,
+              32,
+              47,
+              32,
+              101,
+              115,
+              116,
+              105,
+              109,
+              97,
+              116,
+              101,
+              100,
+              32,
+              114,
+              101,
+              116,
+              97,
+              105,
+              108,
+              32,
+              112,
+              114,
+              105,
+              99,
+              101,
+              32,
+              120,
+              32,
+              49,
+              48,
+              48,
+              34,
+              44,
+              34,
+              116,
+              97,
+              114,
+              103,
+              101,
+              116,
+              95,
+              110,
+              111,
+              116,
+              101,
+              34,
+              58,
+              34,
+              65,
+              100,
+              118,
+              101,
+              114,
+              116,
+              105,
+              115,
+              101,
+              100,
+              32,
+              97,
+              115,
+              107,
+              105,
+              110,
+              103,
+              32,
+              112,
+              114,
+              105,
+              99,
+              101,
+              32,
+              111,
+              110,
+              32,
+              82,
+              101,
+              98,
+              97,
+              103,
+              32,
+              112,
+              97,
+              114,
+              116,
+              110,
+              101,
+              114,
+              32,
+              108,
+              105,
+              115,
+              116,
+              105,
+              110,
+              103,
+              115,
+              44,
+              32,
+              110,
+              111,
+              116,
+              32,
+              97,
+              32,
+              115,
+              97,
+              108,
+              101,
+              32,
+              112,
+              114,
+              105,
+              99,
+              101,
+              46,
+              34,
+              44,
+              34,
+              116,
+              114,
+              97,
+              105,
+              110,
+              105,
+              110,
+              103,
+              95,
+              114,
+              111,
+              119,
+              115,
+              34,
+              58,
+              49,
+              56,
+              51,
+              57,
+              44,
+              34,
+              116,
+              114,
+              97,
+              105,
+              110,
+              105,
+              110,
+              103,
+              95,
+              102,
+              105,
+              108,
+              101,
+              34,
+              58,
+              34,
+              100,
+              97,
+              116,
+              97,
+              47,
+              99,
+              108,
+              101,
+              97,
+              110,
+              47,
+              116,
+              114,
+              97,
+              105,
+              110,
+              46,
+              99,
+              115,
+              118,
+              32,
+              40,
+              114,
+              111,
+              119,
+              115,
+              32,
+              119,
+              105,
+              116,
+              104,
+              32,
+              97,
+              32,
+              116,
+              97,
+              114,
+              103,
+              101,
+              116,
+              41,
+              59,
+              32,
+              116,
+              101,
+              115,
+              116,
+              46,
+              99,
+              115,
+              118,
+              32,
+              117,
+              110,
+              116,
+              111,
+              117,
+              99,
+              104,
+              101,
+              100,
+              32,
+              117,
+              110,
+              116,
+              105,
+              108,
+              32,
+              68,
+              54,
+              34,
+              44,
+              34,
+              101,
+              115,
+              116,
+              105,
+              109,
+              97,
+              116,
+              111,
+              114,
+              34,
+              58,
+              34,
+              82,
+              105,
+              100,
+              103,
+              101,
+              40,
+              97,
+              108,
+              112,
+              104,
+              97,
+              61,
+              49,
+              46,
+              48,
+              41,
+              32,
+              111,
+              110,
+              32,
+              111,
+              110,
+              101,
+              45,
+              104,
+              111,
+              116,
+              32,
+              98,
+              114,
+              97,
+              110,
+              100,
+              47,
+              105,
+              116,
+              101,
+              109,
+              95,
+              116,
+              121,
+              112,
+              101,
+              47,
+              99,
+              111,
+              110,
+              100,
+              105,
+              116,
+              105,
+              111,
+              110,
+              47,
+              97,
+              103,
+              101,
+              95,
+              98,
+              97,
+              110,
+              100,
+              32,
+              43,
+              32,
+              108,
+              111,
+              103,
+              32,
+              114,
+              101,
+              116,
+              97,
+              105,
+              108,
+              32,
+              112,
+              114,
+              105,
+              99,
+              101,
+              34,
+              44,
+              34,
+              108,
+              101,
+              97,
+              114,
+              110,
+              101,
+              100,
+              95,
+              98,
+              121,
+              95,
+              116,
+              114,
+              97,
+              110,
+              115,
+              102,
+              111,
+              114,
+              109,
+              101,
+              114,
+              34,
+              58,
+              123,
+              34,
+              98,
+              114,
+              97,
+              110,
+              100,
+              95,
+              108,
+              101,
+              118,
+              101,
+              108,
+              115,
+              34,
+              58,
+              91,
+              34,
+              66,
+              97,
+              108,
+              101,
+              110,
+              99,
+              105,
+              97,
+              103,
+              97,
+              34,
+              44,
+              34,
+              66,
+              117,
+              114,
+              98,
+              101,
+              114,
+              114,
+              121,
+              34,
+              44,
+              34,
+              67,
+              104,
+              97,
+              110,
+              101,
+              108,
+              34,
+              44,
+              34,
+              71,
+              117,
+              99,
+              99,
+              105,
+              34,
+              44,
+              34,
+              76,
+              111,
+              117,
+              105,
+              115,
+              32,
+              86,
+              117,
+              105,
+              116,
+              116,
+              111,
+              110,
+              34,
+              44,
+              34,
+              83,
+              97,
+              105,
+              110,
+              116,
+              32,
+              76,
+              97,
+              117,
+              114,
+              101,
+              110,
+              116,
+              34,
+              44,
+              34,
+              84,
+              105,
+              102,
+              102,
+              97,
+              110,
+              121,
+              32,
+              38,
+              32,
+              67,
+              111,
+              46,
+              34,
+              93,
+              44,
+              34,
+              105,
+              116,
+              101,
+              109,
+              95,
+              116,
+              121,
+              112,
+              101,
+              95,
+              108,
+              101,
+              118,
+              101,
+              108,
+              115,
+              34,
+              58,
+              91,
+              34,
+              65,
+              99,
+              99,
+              101,
+              115,
+              115,
+              111,
+              114,
+              121,
+              34,
+              44,
+              34,
+              72,
+              97,
+              110,
+              100,
+              98,
+              97,
+              103,
+              34,
+              44,
+              34,
+              74,
+              101,
+              119,
+              101,
+              108,
+              114,
+              121,
+              34,
+              44,
+              34,
+              83,
+              104,
+              111,
+              101,
+              115,
+              34,
+              93,
+              44,
+              34,
+              114,
+              101,
+              116,
+              97,
+              105,
+              108,
+              95,
+              98,
+              111,
+              117,
+              110,
+              100,
+              115,
+              34,
+              58,
+              91,
+              55,
+              48,
+              48,
+              46,
+              48,
+              44,
+              49,
+              49,
+              48,
+              48,
+              48,
+              46,
+              48,
+              93,
+              125,
+              44,
+              34,
+              112,
+              114,
+              101,
+              100,
+              105,
+              99,
+              116,
+              105,
+              111,
+              110,
+              95,
+              99,
+              97,
+              112,
+              34,
+              58,
+              91,
+              48,
+              46,
+              48,
+              44,
+              56,
+              51,
+              46,
+              51,
+              93,
+              44,
+              34,
+              99,
+              118,
+              34,
+              58,
+              123,
+              34,
+              109,
+              101,
+              116,
+              104,
+              111,
+              100,
+              34,
+              58,
+              34,
+              53,
+              45,
+              102,
+              111,
+              108,
+              100,
+              32,
+              71,
+              114,
+              111,
+              117,
+              112,
+              75,
+              70,
+              111,
+              108,
+              100,
+              32,
+              98,
+              121,
+              32,
+              109,
+              111,
+              100,
+              101,
+              108,
+              95,
+              103,
+              114,
+              111,
+              117,
+              112,
+              44,
+              32,
+              115,
+              104,
+              117,
+              102,
+              102,
+              108,
+              101,
+              32,
+              115,
+              101,
+              101,
+              100,
+              32,
+              51,
+              54,
+              48,
+              50,
+              34,
+              44,
+              34,
+              109,
+              111,
+              100,
+              101,
+              108,
+              95,
+              109,
+              97,
+              101,
+              34,
+              58,
+              49,
+              48,
+              46,
+              53,
+              56,
+              44,
+              34,
+              109,
+              111,
+              100,
+              101,
+              108,
+              95,
+              109,
+              97,
+              101,
+              95,
+              102,
+              111,
+              108,
+              100,
+              95,
+              115,
+              100,
+              34,
+              58,
+              48,
+              46,
+              50,
+              50,
+              44,
+              34,
+              98,
+              97,
+              115,
+              101,
+              108,
+              105,
+              110,
+              101,
+              95,
+              109,
+              97,
+              101,
+              34,
+              58,
+              49,
+              50,
+              46,
+              51,
+              51,
+              44,
+              34,
+              116,
+              97,
+              114,
+              103,
+              101,
+              116,
+              95,
+              109,
+              101,
+              97,
+              110,
+              34,
+              58,
+              54,
+              48,
+              46,
+              54,
+              52,
+              125,
+              44,
+              34,
+              115,
+              101,
+              114,
+              118,
+              101,
+              114,
+              95,
+              115,
+              107,
+              108,
+              101,
+              97,
+              114,
+              110,
+              95,
+              118,
+              101,
+              114,
+              115,
+              105,
+              111,
+              110,
+              34,
+              58,
+              34,
+              49,
+              46,
+              57,
+              46,
+              49,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 195,
+          "responseSize": 1092
+        },
+        "id": "22ff3417-343a-42e7-a58e-b62e61acc4d1",
+        "assertions": [
+          {
+            "assertion": "HTTP 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Artifact scikit-learn version matches the server",
+            "skipped": false
+          },
+          {
+            "assertion": "Pipeline steps are prepare, encode, model",
+            "skipped": false
+          },
+          {
+            "assertion": "Lists the five model inputs and the training size",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "821498e2-c7c8-4bf1-b9ae-03a557178a75",
+          "length": 7,
+          "cycles": 1,
+          "position": 2,
+          "iteration": 0,
+          "httpRequestId": "bf7c56a6-34c6-485c-b069-03219ec3dac3"
+        },
+        "item": {
+          "id": "590c850d-4548-49ca-b27c-4e16f4fb5555",
+          "name": "Gucci handbag with unknown age",
+          "request": {
+            "url": {
+              "path": [
+                "predict"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"brand\": \"Gucci\",\n  \"item_type\": \"Handbag\",\n  \"condition\": \"Very Good\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 2000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "c806b8ba-f08d-4ffe-bf1e-a603c8c0046f",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns a finite percentage within the deployed cap\", function () { const p = pm.response.json().predicted_percentage; pm.expect(Number.isFinite(p)).to.be.true; pm.expect(p).to.be.within(0, 83.3); });",
+                  "pm.test(\"Dollar estimate agrees with the returned percentage\", function () { const r = pm.response.json(); pm.expect(r.predicted_asking_price).to.be.closeTo(2000 * r.predicted_percentage / 100, 0.00501); });",
+                  "pm.test(\"Returns warning and cap fields\", function () { const r = pm.response.json(); pm.expect(r.warnings).to.be.an(\"array\"); pm.expect(r.capped).to.be.a(\"boolean\"); });",
+                  "pm.test(\"Matches the D4 reference result\", function () { pm.expect(pm.response.json().predicted_asking_price).to.be.closeTo(1139.20, 0.005); });"
+                ],
+                "_lastExecutionId": "2ef9c830-0fe2-43a0-bb2f-41c9308e8c1f"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "https",
+            "path": [
+              "predict"
+            ],
+            "host": [
+              "ebut11--luxury-resale-d4-web",
+              "us-east",
+              "modal",
+              "run"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "7268a17f-16d1-4867-9e0c-c78da3284a06",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "ebut11--luxury-resale-d4-web.us-east.modal.run",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "130",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"brand\": \"Gucci\",\n  \"item_type\": \"Handbag\",\n  \"condition\": \"Very Good\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 2000\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "2fa57ee5-1877-4613-995f-0d8f62afd43c",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Alt-Svc",
+              "value": "h3=\":443\"; ma=2592000"
+            },
+            {
+              "key": "Content-Length",
+              "value": "91"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 25 Nov 2026 04:36:33 GMT"
+            },
+            {
+              "key": "Modal-Function-Call-Id",
+              "value": "fc-01M88FVEQ0Q5XQKCA5V77FCXNA"
+            },
+            {
+              "key": "Vary",
+              "value": "Origin"
+            },
+            {
+              "key": "Vary",
+              "value": "accept-encoding"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              112,
+              114,
+              101,
+              100,
+              105,
+              99,
+              116,
+              101,
+              100,
+              95,
+              112,
+              101,
+              114,
+              99,
+              101,
+              110,
+              116,
+              97,
+              103,
+              101,
+              34,
+              58,
+              53,
+              54,
+              46,
+              57,
+              54,
+              44,
+              34,
+              112,
+              114,
+              101,
+              100,
+              105,
+              99,
+              116,
+              101,
+              100,
+              95,
+              97,
+              115,
+              107,
+              105,
+              110,
+              103,
+              95,
+              112,
+              114,
+              105,
+              99,
+              101,
+              34,
+              58,
+              49,
+              49,
+              51,
+              57,
+              46,
+              50,
+              44,
+              34,
+              99,
+              97,
+              112,
+              112,
+              101,
+              100,
+              34,
+              58,
+              102,
+              97,
+              108,
+              115,
+              101,
+              44,
+              34,
+              119,
+              97,
+              114,
+              110,
+              105,
+              110,
+              103,
+              115,
+              34,
+              58,
+              91,
+              93,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 146,
+          "responseSize": 91
+        },
+        "id": "590c850d-4548-49ca-b27c-4e16f4fb5555",
+        "assertions": [
+          {
+            "assertion": "HTTP 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Returns a finite percentage within the deployed cap",
+            "skipped": false
+          },
+          {
+            "assertion": "Dollar estimate agrees with the returned percentage",
+            "skipped": false
+          },
+          {
+            "assertion": "Returns warning and cap fields",
+            "skipped": false
+          },
+          {
+            "assertion": "Matches the D4 reference result",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "92e06c51-4d76-48f9-be82-03f9ff670ed0",
+          "length": 7,
+          "cycles": 1,
+          "position": 3,
+          "iteration": 0,
+          "httpRequestId": "9d562934-21c5-4658-bde4-a9bc30328502"
+        },
+        "item": {
+          "id": "21c08f50-e825-4f08-a766-2d11c0d60dc2",
+          "name": "Louis Vuitton handbag with known age",
+          "request": {
+            "url": {
+              "path": [
+                "predict"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"brand\": \"Louis Vuitton\",\n  \"item_type\": \"Handbag\",\n  \"condition\": \"Excellent\",\n  \"age_band\": \"6-10\",\n  \"estimated_retail_price\": 2030\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "6b2b0e07-a02a-49b9-87f3-f11f197c4085",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns a finite percentage within the deployed cap\", function () { const p = pm.response.json().predicted_percentage; pm.expect(Number.isFinite(p)).to.be.true; pm.expect(p).to.be.within(0, 83.3); });",
+                  "pm.test(\"Dollar estimate agrees with the returned percentage\", function () { const r = pm.response.json(); pm.expect(r.predicted_asking_price).to.be.closeTo(2030 * r.predicted_percentage / 100, 0.00501); });",
+                  "pm.test(\"Returns warning and cap fields\", function () { const r = pm.response.json(); pm.expect(r.warnings).to.be.an(\"array\"); pm.expect(r.capped).to.be.a(\"boolean\"); });"
+                ],
+                "_lastExecutionId": "28f6e66e-9a03-44a5-a458-a8b22a9289d6"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "https",
+            "path": [
+              "predict"
+            ],
+            "host": [
+              "ebut11--luxury-resale-d4-web",
+              "us-east",
+              "modal",
+              "run"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "81548484-d8dc-4ef1-92ef-93490954f496",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "ebut11--luxury-resale-d4-web.us-east.modal.run",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "140",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"brand\": \"Louis Vuitton\",\n  \"item_type\": \"Handbag\",\n  \"condition\": \"Excellent\",\n  \"age_band\": \"6-10\",\n  \"estimated_retail_price\": 2030\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "d6aa88de-b680-4120-b01d-13b026c2f156",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Alt-Svc",
+              "value": "h3=\":443\"; ma=2592000"
+            },
+            {
+              "key": "Content-Length",
+              "value": "92"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 25 Nov 2026 04:36:33 GMT"
+            },
+            {
+              "key": "Modal-Function-Call-Id",
+              "value": "fc-01M88FVEZNYXNME3PF30Q01WHQ"
+            },
+            {
+              "key": "Vary",
+              "value": "Origin"
+            },
+            {
+              "key": "Vary",
+              "value": "accept-encoding"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              112,
+              114,
+              101,
+              100,
+              105,
+              99,
+              116,
+              101,
+              100,
+              95,
+              112,
+              101,
+              114,
+              99,
+              101,
+              110,
+              116,
+              97,
+              103,
+              101,
+              34,
+              58,
+              55,
+              49,
+              46,
+              57,
+              56,
+              44,
+              34,
+              112,
+              114,
+              101,
+              100,
+              105,
+              99,
+              116,
+              101,
+              100,
+              95,
+              97,
+              115,
+              107,
+              105,
+              110,
+              103,
+              95,
+              112,
+              114,
+              105,
+              99,
+              101,
+              34,
+              58,
+              49,
+              52,
+              54,
+              49,
+              46,
+              49,
+              57,
+              44,
+              34,
+              99,
+              97,
+              112,
+              112,
+              101,
+              100,
+              34,
+              58,
+              102,
+              97,
+              108,
+              115,
+              101,
+              44,
+              34,
+              119,
+              97,
+              114,
+              110,
+              105,
+              110,
+              103,
+              115,
+              34,
+              58,
+              91,
+              93,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 93,
+          "responseSize": 92
+        },
+        "id": "21c08f50-e825-4f08-a766-2d11c0d60dc2",
+        "assertions": [
+          {
+            "assertion": "HTTP 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Returns a finite percentage within the deployed cap",
+            "skipped": false
+          },
+          {
+            "assertion": "Dollar estimate agrees with the returned percentage",
+            "skipped": false
+          },
+          {
+            "assertion": "Returns warning and cap fields",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "41ea451f-2fb1-496a-bdd2-21691031f79c",
+          "length": 7,
+          "cycles": 1,
+          "position": 4,
+          "iteration": 0,
+          "httpRequestId": "d49e808f-628e-4ff6-b92d-db346592a231"
+        },
+        "item": {
+          "id": "8a1e25fb-4f90-441e-a384-b7919af11e10",
+          "name": "Low data brand and watch warning",
+          "request": {
+            "url": {
+              "path": [
+                "predict"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"brand\": \"Breitling\",\n  \"item_type\": \"Watch\",\n  \"condition\": \"Very Good\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 4000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "0c0d06a2-70d2-4fef-bb8a-a224c238227a",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns a finite percentage within the deployed cap\", function () { const p = pm.response.json().predicted_percentage; pm.expect(Number.isFinite(p)).to.be.true; pm.expect(p).to.be.within(0, 83.3); });",
+                  "pm.test(\"Dollar estimate agrees with the returned percentage\", function () { const r = pm.response.json(); pm.expect(r.predicted_asking_price).to.be.closeTo(4000 * r.predicted_percentage / 100, 0.00501); });",
+                  "pm.test(\"Returns warning and cap fields\", function () { const r = pm.response.json(); pm.expect(r.warnings).to.be.an(\"array\"); pm.expect(r.capped).to.be.a(\"boolean\"); });",
+                  "pm.test(\"Explains sparse brand and item type coverage\", function () { const w = pm.response.json().warnings.join(\" \"); pm.expect(w).to.include(\"Breitling\"); pm.expect(w).to.include(\"handbags\"); });"
+                ],
+                "_lastExecutionId": "0de5b070-dca1-40ff-b140-700a5ea36b68"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "https",
+            "path": [
+              "predict"
+            ],
+            "host": [
+              "ebut11--luxury-resale-d4-web",
+              "us-east",
+              "modal",
+              "run"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "0f9b7097-a882-49e8-8c83-d844c372755b",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "ebut11--luxury-resale-d4-web.us-east.modal.run",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "132",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"brand\": \"Breitling\",\n  \"item_type\": \"Watch\",\n  \"condition\": \"Very Good\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 4000\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "720c3539-25b7-4742-bd78-42dafaf85e90",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Alt-Svc",
+              "value": "h3=\":443\"; ma=2592000"
+            },
+            {
+              "key": "Content-Length",
+              "value": "253"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 25 Nov 2026 04:36:34 GMT"
+            },
+            {
+              "key": "Modal-Function-Call-Id",
+              "value": "fc-01M88FVF67C30WR8V2ZFRE36DW"
+            },
+            {
+              "key": "Vary",
+              "value": "Origin"
+            },
+            {
+              "key": "Vary",
+              "value": "accept-encoding"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              112,
+              114,
+              101,
+              100,
+              105,
+              99,
+              116,
+              101,
+              100,
+              95,
+              112,
+              101,
+              114,
+              99,
+              101,
+              110,
+              116,
+              97,
+              103,
+              101,
+              34,
+              58,
+              52,
+              56,
+              46,
+              51,
+              53,
+              44,
+              34,
+              112,
+              114,
+              101,
+              100,
+              105,
+              99,
+              116,
+              101,
+              100,
+              95,
+              97,
+              115,
+              107,
+              105,
+              110,
+              103,
+              95,
+              112,
+              114,
+              105,
+              99,
+              101,
+              34,
+              58,
+              49,
+              57,
+              51,
+              52,
+              46,
+              48,
+              44,
+              34,
+              99,
+              97,
+              112,
+              112,
+              101,
+              100,
+              34,
+              58,
+              102,
+              97,
+              108,
+              115,
+              101,
+              44,
+              34,
+              119,
+              97,
+              114,
+              110,
+              105,
+              110,
+              103,
+              115,
+              34,
+              58,
+              91,
+              34,
+              70,
+              101,
+              119,
+              32,
+              66,
+              114,
+              101,
+              105,
+              116,
+              108,
+              105,
+              110,
+              103,
+              32,
+              108,
+              105,
+              115,
+              116,
+              105,
+              110,
+              103,
+              115,
+              32,
+              105,
+              110,
+              32,
+              116,
+              104,
+              101,
+              32,
+              116,
+              114,
+              97,
+              105,
+              110,
+              105,
+              110,
+              103,
+              32,
+              100,
+              97,
+              116,
+              97,
+              59,
+              32,
+              105,
+              116,
+              32,
+              105,
+              115,
+              32,
+              103,
+              114,
+              111,
+              117,
+              112,
+              101,
+              100,
+              32,
+              119,
+              105,
+              116,
+              104,
+              32,
+              111,
+              116,
+              104,
+              101,
+              114,
+              32,
+              114,
+              97,
+              114,
+              101,
+              32,
+              98,
+              114,
+              97,
+              110,
+              100,
+              115,
+              46,
+              34,
+              44,
+              34,
+              57,
+              51,
+              37,
+              32,
+              111,
+              102,
+              32,
+              116,
+              114,
+              97,
+              105,
+              110,
+              105,
+              110,
+              103,
+              32,
+              108,
+              105,
+              115,
+              116,
+              105,
+              110,
+              103,
+              115,
+              32,
+              97,
+              114,
+              101,
+              32,
+              104,
+              97,
+              110,
+              100,
+              98,
+              97,
+              103,
+              115,
+              44,
+              32,
+              115,
+              111,
+              32,
+              116,
+              104,
+              105,
+              115,
+              32,
+              112,
+              114,
+              101,
+              100,
+              105,
+              99,
+              116,
+              105,
+              111,
+              110,
+              32,
+              105,
+              115,
+              32,
+              108,
+              101,
+              115,
+              115,
+              32,
+              114,
+              101,
+              108,
+              105,
+              97,
+              98,
+              108,
+              101,
+              46,
+              34,
+              93,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 91,
+          "responseSize": 253
+        },
+        "id": "8a1e25fb-4f90-441e-a384-b7919af11e10",
+        "assertions": [
+          {
+            "assertion": "HTTP 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Returns a finite percentage within the deployed cap",
+            "skipped": false
+          },
+          {
+            "assertion": "Dollar estimate agrees with the returned percentage",
+            "skipped": false
+          },
+          {
+            "assertion": "Returns warning and cap fields",
+            "skipped": false
+          },
+          {
+            "assertion": "Explains sparse brand and item type coverage",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "3205700a-1e20-4d2d-96c4-d2b3b8a69cde",
+          "length": 7,
+          "cycles": 1,
+          "position": 5,
+          "iteration": 0,
+          "httpRequestId": "b726f207-cf53-4267-8d00-c7f9335c39d8"
+        },
+        "item": {
+          "id": "0d7e2124-7eba-4c0f-b7f8-f28f3bebffa6",
+          "name": "Rejects zero retail price",
+          "request": {
+            "url": {
+              "path": [
+                "predict"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"brand\": \"Gucci\",\n  \"item_type\": \"Handbag\",\n  \"condition\": \"Very Good\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "0e0955c3-b56b-4104-902c-4ee1bf44c42b",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Names estimated_retail_price in the validation response\", function () { pm.expect(pm.response.json().detail.some(error => error.loc.includes(\"estimated_retail_price\"))).to.be.true; });"
+                ],
+                "_lastExecutionId": "6ceb1fd5-19bb-4114-91b2-0f88fb0b70c1"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "https",
+            "path": [
+              "predict"
+            ],
+            "host": [
+              "ebut11--luxury-resale-d4-web",
+              "us-east",
+              "modal",
+              "run"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "2722ad1b-8993-4879-acb0-ef038cdfdd68",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "ebut11--luxury-resale-d4-web.us-east.modal.run",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "127",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"brand\": \"Gucci\",\n  \"item_type\": \"Handbag\",\n  \"condition\": \"Very Good\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 0\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "bde5d6ed-8c9c-45dd-a662-2123e02c959d",
+          "status": "Unprocessable Entity",
+          "code": 422,
+          "header": [
+            {
+              "key": "Alt-Svc",
+              "value": "h3=\":443\"; ma=2592000"
+            },
+            {
+              "key": "Content-Length",
+              "value": "142"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 25 Nov 2026 04:36:34 GMT"
+            },
+            {
+              "key": "Modal-Function-Call-Id",
+              "value": "fc-01M88FVFCEZ20ZM41R4RAY377K"
+            },
+            {
+              "key": "Vary",
+              "value": "Origin"
+            },
+            {
+              "key": "Vary",
+              "value": "accept-encoding"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              100,
+              101,
+              116,
+              97,
+              105,
+              108,
+              34,
+              58,
+              91,
+              123,
+              34,
+              116,
+              121,
+              112,
+              101,
+              34,
+              58,
+              34,
+              103,
+              114,
+              101,
+              97,
+              116,
+              101,
+              114,
+              95,
+              116,
+              104,
+              97,
+              110,
+              34,
+              44,
+              34,
+              108,
+              111,
+              99,
+              34,
+              58,
+              91,
+              34,
+              98,
+              111,
+              100,
+              121,
+              34,
+              44,
+              34,
+              101,
+              115,
+              116,
+              105,
+              109,
+              97,
+              116,
+              101,
+              100,
+              95,
+              114,
+              101,
+              116,
+              97,
+              105,
+              108,
+              95,
+              112,
+              114,
+              105,
+              99,
+              101,
+              34,
+              93,
+              44,
+              34,
+              109,
+              115,
+              103,
+              34,
+              58,
+              34,
+              73,
+              110,
+              112,
+              117,
+              116,
+              32,
+              115,
+              104,
+              111,
+              117,
+              108,
+              100,
+              32,
+              98,
+              101,
+              32,
+              103,
+              114,
+              101,
+              97,
+              116,
+              101,
+              114,
+              32,
+              116,
+              104,
+              97,
+              110,
+              32,
+              48,
+              34,
+              44,
+              34,
+              105,
+              110,
+              112,
+              117,
+              116,
+              34,
+              58,
+              48,
+              44,
+              34,
+              99,
+              116,
+              120,
+              34,
+              58,
+              123,
+              34,
+              103,
+              116,
+              34,
+              58,
+              48,
+              46,
+              48,
+              125,
+              125,
+              93,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 80,
+          "responseSize": 142
+        },
+        "id": "0d7e2124-7eba-4c0f-b7f8-f28f3bebffa6",
+        "assertions": [
+          {
+            "assertion": "HTTP 422",
+            "skipped": false
+          },
+          {
+            "assertion": "Names estimated_retail_price in the validation response",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "907b4900-3ce8-44b5-a679-8151cffd6df6",
+          "length": 7,
+          "cycles": 1,
+          "position": 6,
+          "iteration": 0,
+          "httpRequestId": "2745208d-a98a-46e7-b1de-748f1adde0c2"
+        },
+        "item": {
+          "id": "6662566e-81f5-47c8-bb3f-4e24545e20ba",
+          "name": "Rejects a missing condition",
+          "request": {
+            "url": {
+              "path": [
+                "predict"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"brand\": \"Gucci\",\n  \"item_type\": \"Handbag\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 2000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "711453c7-32bc-4a7f-823b-34fd4b97b9f7",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Names condition in the validation response\", function () { pm.expect(pm.response.json().detail.some(error => error.loc.includes(\"condition\"))).to.be.true; });"
+                ],
+                "_lastExecutionId": "bd9e7395-a15f-4e5d-bdf2-c3daa6d7fb0d"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "https",
+            "path": [
+              "predict"
+            ],
+            "host": [
+              "ebut11--luxury-resale-d4-web",
+              "us-east",
+              "modal",
+              "run"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "76466830-bfa0-41b2-b72a-ccc3afc8c6e4",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "ebut11--luxury-resale-d4-web.us-east.modal.run",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "102",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"brand\": \"Gucci\",\n  \"item_type\": \"Handbag\",\n  \"age_band\": null,\n  \"estimated_retail_price\": 2000\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "602a8b1d-f951-4152-abae-7988128f5bcc",
+          "status": "Unprocessable Entity",
+          "code": 422,
+          "header": [
+            {
+              "key": "Alt-Svc",
+              "value": "h3=\":443\"; ma=2592000"
+            },
+            {
+              "key": "Content-Length",
+              "value": "175"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 25 Nov 2026 04:36:34 GMT"
+            },
+            {
+              "key": "Modal-Function-Call-Id",
+              "value": "fc-01M88FVFK30F11473BX83M2HF9"
+            },
+            {
+              "key": "Vary",
+              "value": "Origin"
+            },
+            {
+              "key": "Vary",
+              "value": "accept-encoding"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              100,
+              101,
+              116,
+              97,
+              105,
+              108,
+              34,
+              58,
+              91,
+              123,
+              34,
+              116,
+              121,
+              112,
+              101,
+              34,
+              58,
+              34,
+              109,
+              105,
+              115,
+              115,
+              105,
+              110,
+              103,
+              34,
+              44,
+              34,
+              108,
+              111,
+              99,
+              34,
+              58,
+              91,
+              34,
+              98,
+              111,
+              100,
+              121,
+              34,
+              44,
+              34,
+              99,
+              111,
+              110,
+              100,
+              105,
+              116,
+              105,
+              111,
+              110,
+              34,
+              93,
+              44,
+              34,
+              109,
+              115,
+              103,
+              34,
+              58,
+              34,
+              70,
+              105,
+              101,
+              108,
+              100,
+              32,
+              114,
+              101,
+              113,
+              117,
+              105,
+              114,
+              101,
+              100,
+              34,
+              44,
+              34,
+              105,
+              110,
+              112,
+              117,
+              116,
+              34,
+              58,
+              123,
+              34,
+              98,
+              114,
+              97,
+              110,
+              100,
+              34,
+              58,
+              34,
+              71,
+              117,
+              99,
+              99,
+              105,
+              34,
+              44,
+              34,
+              105,
+              116,
+              101,
+              109,
+              95,
+              116,
+              121,
+              112,
+              101,
+              34,
+              58,
+              34,
+              72,
+              97,
+              110,
+              100,
+              98,
+              97,
+              103,
+              34,
+              44,
+              34,
+              97,
+              103,
+              101,
+              95,
+              98,
+              97,
+              110,
+              100,
+              34,
+              58,
+              110,
+              117,
+              108,
+              108,
+              44,
+              34,
+              101,
+              115,
+              116,
+              105,
+              109,
+              97,
+              116,
+              101,
+              100,
+              95,
+              114,
+              101,
+              116,
+              97,
+              105,
+              108,
+              95,
+              112,
+              114,
+              105,
+              99,
+              101,
+              34,
+              58,
+              50,
+              48,
+              48,
+              48,
+              125,
+              125,
+              93,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 84,
+          "responseSize": 175
+        },
+        "id": "6662566e-81f5-47c8-bb3f-4e24545e20ba",
+        "assertions": [
+          {
+            "assertion": "HTTP 422",
+            "skipped": false
+          },
+          {
+            "assertion": "Names condition in the validation response",
+            "skipped": false
+          }
+        ]
+      }
+    ],
+    "transfers": {
+      "responseTotal": 1896
+    },
+    "failures": [],
+    "error": null
+  }
+}
