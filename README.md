@@ -118,7 +118,9 @@ To run the tests:
 - **In Postman:** import the collection and run it with the Collection Runner.
 - **From the command line:** `npx newman run d5/D5_Luxury_Resale.postman_collection.json`
 
-The latest run against the deployed API passed all 24 assertions, with 0 failures. The output is in [`d5/newman_results.txt`](d5/newman_results.txt), and the full JSON report is in [`d5/newman_results.json`](d5/newman_results.json).
+The latest run against the deployed API (Nov 24) passed all 24 assertions, with 0 failures. The evidence:
+- **Output:** [`d5/newman_results.txt`](d5/newman_results.txt), with a screenshot in [`d5/Newman_24_of_24_passed.png`](d5/Newman_24_of_24_passed.png) and the full JSON report in [`d5/newman_results.json`](d5/newman_results.json).
+- **Earlier Postman run:** [`d5/Postman_runner_2026-11-23.jpg`](d5/Postman_runner_2026-11-23.jpg) shows the team's Postman Collection Runner on Nov 23, before the pipeline-info request was added (20/20 passed).
 
 ## AI disclosure
 
