@@ -12,6 +12,7 @@ The target is the *asking* price on Rebag divided by Rebag's estimated retail pr
 | **D3** Model evaluation | Notebook: `d3/d3_model_evaluation.ipynb` (runs from the repo root and uses only `data/clean/train.csv`) · Outputs: `reports/d3/` |
 | **D4** Fitted pipeline + API | `d4/` (pipeline, FastAPI, Modal app, tests) |
 | **D5** Working app + tests | Submitted site: repo root (`index.html`, `app.js`, `styles.css`, `vercel.json`) and `frontend/` · Postman + screenshots: `d5/` · Consumer site shown in the demo video: `d5/consumer_site/` |
+| **D6** Final test results | `d6/evaluate_test.py` (scores the frozen D4 model on `data/clean/test.csv`) · Results: `d6/test_results.csv`, `d6/test_predictions.csv` |
 
 ## Key results (D3)
 Grouped 5-fold cross-validation by bag model, 1,839 training rows:
@@ -22,7 +23,16 @@ Grouped 5-fold cross-validation by bag model, 1,839 training rows:
 | Ridge, core four features | 12.01 |
 | **Ridge, core four + log retail price (selected)** | **10.54** |
 
-The test split (`data/clean/test.csv`) is reserved for D6.
+## Final test results (D6)
+The frozen D4 model (no refitting) scored on the reserved test split: 464 listings with a target, from bag models never seen in training. MAE in percentage points; error is prediction minus actual.
+
+| Rows | n | Ridge model MAE | Brand-median MAE | Model mean error |
+|---|---|---|---|---|
+| All test rows | 464 | **10.83** | 11.88 | +0.58 |
+| Handbags | 428 | 10.82 | 12.04 | +0.61 |
+| Other item types | 36 | 10.95 | 9.98 | +0.18 |
+
+The model beats the brand-median benchmark by about 1 point overall and holds close to its cross-validated MAE (10.54). The gain comes from handbags; on the 36 non-handbag listings the brand median does slightly better, though that group is small. Reproduce with `uv run python -m d6.evaluate_test`.
 
 ## Live links
 - D5 website (submitted): https://dtsc3602-luxury-resale1.vercel.app/
