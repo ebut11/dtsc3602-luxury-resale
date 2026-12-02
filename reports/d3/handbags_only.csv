@@ -1,0 +1,6 @@
+experiment,features,model,rows,MAE,RMSE,R2,MAE_fold_sd
+Handbag-only models,Core + retail price,Linear regression,1708,10.580093713190761,12.925305400123209,0.25628710542434374,0.2213077538737739
+Handbag-only models,Core + retail price,Random forest,1708,11.173124498942054,13.750347018454379,0.15831225906227575,0.4284713639339213
+Handbag-only models,Core + retail price,Gradient boosting,1708,11.036156959089332,13.640519157611779,0.1717041522071675,0.3999943867753752
+"All-data model, scored on handbags",Brand only,Brand median (baseline),1708,12.414402810304452,15.351495666668674,-0.04911977513124954,
+"All-data model, scored on handbags",Core + retail price,Linear regression,1708,10.560402208570723,12.893541294825814,0.2599379819938965,
