@@ -1,0 +1,11 @@
+brand,model,condition,age_band,asking_price,estimated_retail_price,asking_price_ratio,pred_selected,error
+Tiffany & Co.,T1 Hinged Bangle Bracelet 18K Yellow Gold and Diamonds Narrow,Great,Unknown,11845.0,14800.0,80.0,32.42874405741247,-47.57125594258753
+Saint Laurent,Classic Y Cabas Leather Small,Great,Unknown,675.0,2650.0,25.5,63.98022805979939,38.48022805979939
+Tiffany & Co.,T Wire Bracelet 18K Rose Gold with Half Pave Diamonds,Great,Unknown,7190.0,8900.0,80.8,42.88942961736137,-37.910570382638625
+Chanel,L-Yen Wallet Quilted Patent,Fair,11-20,270.0,975.0,27.7,65.20127540294519,37.50127540294518
+Gucci,Jackie O Bag Python Medium,Great,Unknown,530.0,3950.0,13.4,49.72540332783112,36.32540332783112
+Louis Vuitton,Thompson Street Handbag Monogram Vernis,Fair,Over 20,280.0,920.0,30.4,65.89931376646157,35.499313766461576
+Louis Vuitton,Bicolor Petit Noe Handbag Epi Leather,Fair,Unknown,390.0,1530.0,25.5,60.873844191321325,35.373844191321325
+Louis Vuitton,Pont Neuf NM Handbag Electric Epi Leather PM,Fair,11-20,340.0,3000.0,11.3,45.7122162687846,34.412216268784604
+Gucci,Padlock Shoulder Bag Embellished Leather Small,Great,Unknown,620.0,2690.0,23.0,56.659179002221606,33.659179002221606
+Louis Vuitton,Brea Handbag Monogram Vernis MM,Fair,11-20,415.0,2730.0,15.2,48.764489127909314,33.56448912790931

@@ -90,6 +90,8 @@ The D3 model (ridge regression) is saved as a fitted scikit-learn Pipeline and s
 
 ## Website and API tests (D5)
 
+All deliverables are indexed in [`DELIVERABLES.md`](DELIVERABLES.md). The D3 model evaluation notebook is in [`d3/`](d3/), with its outputs in [`reports/d3/`](reports/d3/). The consumer site shown in the demo video is in [`d5/consumer_site/`](d5/consumer_site/README.md).
+
 **Live website:** https://dtsc3602-luxury-resale1.vercel.app/
 
 The website's files are at the repository root: `index.html`, `app.js`, `styles.css`, `brand-medians.json` and `vercel.json`. Vercel serves them as a static site. The older `frontend/` folder is the earlier checker from D2 and doesn't call the API.

@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resale Lab · What would it list for?</title>
+<meta name="description" content="See what a SouthPark Mall luxury item would likely be listed for on Rebag, from its brand, type, condition, age and retail price. DTSC 3602 Group 12.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 3h14l6 6v20H3V9z' fill='%237a1f2b'/%3E%3Ccircle cx='16' cy='10' r='2.6' fill='%23f3f2f7'/%3E%3C/svg%3E">
+<script>try{var t=JSON.parse(localStorage.getItem("resalelab.theme")||"null");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1e1b2e; --ink-2:#4a4659; --ink-3:#77738a;
+  --paper:#f3f2f7; --paper-2:#e8e6ef; --line:#d9d6e3;
+  --stock:#fffdf8; --stock-line:#e9e2d4;
+  --ox:#7a1f2b; --ox-2:#5e1520; --ox-soft:#f4e6e8;
+  --gold:#b8964f;
+  --ok:#2f6b4f; --warn:#8a5a10; --warn-bg:#fbf3e2; --bad:#9b2433; --bad-bg:#fbecee;
+  --display:"Bodoni Moda",Didot,"Bodoni 72",Georgia,serif;
+  --sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --r:10px;
+  --surface:#fff; --inv-bg:#1e1b2e; --inv-fg:#fff; --inv-muted:#d8d5e2; --on-ox:#fff;
+  --glass:rgba(243,242,247,.88); --track:#efe9df; --track2:#e6dccb; --sk2:#f8f4ec; --hole:#efe7d6; --bar:#bdb9cc;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --ink:#ece9f5; --ink-2:#c3bfd2; --ink-3:#958fa8;
+  --paper:#14121b; --paper-2:#2a2734; --line:#363241;
+  --stock:#211e2b; --stock-line:#3b3647;
+  --ox:#e57b8a; --ox-2:#cc6574; --ox-soft:#3b2129; --gold:#d6b66c;
+  --ok:#62c48e; --warn:#f2c97a; --warn-bg:#352c1b; --bad:#ff8f99; --bad-bg:#3a1f25;
+  --surface:#1c1925; --inv-bg:#ece9f5; --inv-fg:#14121b; --inv-muted:#4a4659; --on-ox:#14121b;
+  --glass:rgba(20,18,27,.86); --track:#34303f; --track2:#3c3748; --sk2:#2c2836; --hole:#2b2735; --bar:#4e4961;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ox)}
+:focus-visible{outline:2px solid var(--ox);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- header ---------- */
+.top{max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 24px}
+.brandmark{font:500 24px/1 var(--display);letter-spacing:-.5px;text-decoration:none;color:var(--ink)}
+.brandmark span{color:var(--ox)}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.status i{width:8px;height:8px;border-radius:50%;background:#bdbac8}
+.status[data-state=ok] i{background:var(--ok)}
+.status[data-state=waking] i{background:var(--gold);animation:blink 1s infinite}
+.status[data-state=down] i{background:var(--bad)}
+@keyframes blink{50%{opacity:.3}}
+
+main{max-width:1200px;margin:auto;padding:0 24px 64px}
+.hero{padding-top:26px}
+
+/* ---------- hero: configurator + tag ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:start}
+h1{font:400 clamp(40px,5.4vw,64px)/1.02 var(--display);letter-spacing:-1.5px;margin:18px 0 14px}
+.lede{color:var(--ink-2);max-width:46ch;margin:0 0 30px}
+
+.field{margin-bottom:26px}
+.flabel{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600;font-size:14px;margin-bottom:10px}
+.flabel small{font-weight:400;color:var(--ink-3);font-size:13px}
+
+.brands{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.btile{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px 10px 12px;text-align:left;min-height:74px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;transition:border-color .15s,box-shadow .15s}
+.btile b{font:500 17px/1.1 var(--display);letter-spacing:-.2px}
+.btile span{font-size:12px;color:var(--ink-3)}
+.btile:hover{border-color:var(--ink-3)}
+.btile[aria-pressed=true]{border-color:var(--ox);box-shadow:inset 0 0 0 1px var(--ox);background:var(--ox-soft)}
+.more{margin-top:8px;display:flex;gap:8px;align-items:center}
+.more label{font-size:13px;color:var(--ink-3);white-space:nowrap}
+select{height:42px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:0 10px;width:100%}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:14px}
+.chip:hover{border-color:var(--ink-3)}
+.chip[aria-pressed=true]{background:var(--inv-bg);border-color:var(--inv-bg);color:var(--inv-fg)}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.chip small{color:inherit;opacity:.65;margin-left:4px}
+
+input[type=range]{width:100%;accent-color:var(--ox);height:28px;margin:0}
+.scale{display:grid;grid-template-columns:repeat(6,1fr);font-size:12px;color:var(--ink-3);margin-top:2px}
+.scale span{text-align:center}
+.scale span:first-child{text-align:left}
+.scale span:last-child{text-align:right}
+.scale span.on{color:var(--ink);font-weight:600}
+.hint{font-size:13px;color:var(--ink-3);margin-top:8px}
+
+.price{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
+.money{position:relative}
+.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-3)}
+.money input{width:100%;height:46px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:0 12px 0 24px;font-weight:600}
+.money input[aria-invalid=true]{border-color:var(--bad);background:var(--bad-bg)}
+.ferr{color:var(--bad);font-size:13px;margin-top:8px;display:none}
+.ferr.show{display:block}
+
+.tries{font-size:13px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.tries button{border:0;background:none;padding:0;color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.tries button:hover{color:var(--ox);text-decoration-color:var(--ox)}
+
+/* ---------- the hang tag (the one bold element) ---------- */
+.stage{position:sticky;top:64px;padding-top:34px}
+.string{display:block;margin:0 auto -14px;width:120px;height:56px;overflow:visible}
+.tag{position:relative;background:var(--stock);border:1px solid var(--stock-line);border-radius:14px 14px 18px 18px;
+  clip-path:polygon(18% 0,82% 0,100% 9%,100% 100%,0 100%,0 9%);padding:56px 34px 30px;
+  box-shadow:0 30px 60px -30px rgba(30,27,46,.35),0 2px 0 rgba(30,27,46,.04);transform-origin:50% 0}
+.tag::before{content:"";position:absolute;top:22px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--paper);box-shadow:inset 0 1px 2px rgba(0,0,0,.25),0 0 0 4px var(--hole)}
+.tag.swing{animation:swing .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes swing{0%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+.t-brand{font:500 30px/1.05 var(--display);letter-spacing:-.4px;text-align:center}
+.t-item{text-align:center;color:var(--ink-2);font-size:14px;margin-top:6px}
+.t-rule{border:0;border-top:1px dashed var(--stock-line);margin:22px -8px}
+.t-lbl{font-size:13px;color:var(--ink-3);text-align:center}
+.t-price{font:500 clamp(54px,7vw,78px)/1 var(--display);letter-spacing:-2px;text-align:center;margin:8px 0 6px;font-variant-numeric:lining-nums}
+.t-pct{text-align:center;color:var(--ink-2)}
+.t-pct b{color:var(--ox);font-weight:600}
+
+.gauge{margin:26px 0 14px;position:relative;height:42px}
+.g-track{position:absolute;left:0;right:0;top:16px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--track),var(--track2))}
+.g-band{position:absolute;top:16px;height:8px;border-radius:4px;background:rgba(122,31,43,.18)}
+.g-dot{position:absolute;top:10px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--ox);border:3px solid var(--stock);box-shadow:0 1px 4px rgba(0,0,0,.25);transition:left .5s cubic-bezier(.2,.8,.2,1)}
+.g-tick{position:absolute;top:8px;width:2px;height:24px;margin-left:-1px;background:var(--ink-3)}
+.g-tick.cap{background:var(--gold)}
+.g-tick.cap em{top:auto;bottom:-17px}
+.g-tick em{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--ink-3);white-space:nowrap}
+.g-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);margin-top:6px}
+.t-range{font-size:13px;color:var(--ink-2);text-align:center;margin-top:14px}
+.t-notes{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.t-notes li{font-size:13px;padding:9px 12px;border-radius:8px;background:var(--paper);color:var(--ink-2)}
+.t-notes li.warn{background:var(--warn-bg);color:var(--warn)}
+.t-actions{display:flex;gap:10px;margin-top:22px}
+.btn{flex:1;height:44px;border-radius:999px;border:1px solid var(--inv-bg);background:var(--inv-bg);color:var(--inv-fg);font-weight:600;font-size:14px}
+.btn:hover{opacity:.88}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.ghost:hover{background:var(--paper)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.t-foot{text-align:center;font-size:12px;color:var(--ink-3);margin-top:16px;min-height:18px}
+
+/* tag states */
+.tag[data-state=loading] .t-price,.tag[data-state=loading] .t-pct{color:transparent;background:linear-gradient(90deg,var(--track) 25%,var(--sk2) 50%,var(--track) 75%);background-size:200% 100%;animation:sh 1.1s infinite;border-radius:8px}
+.tag[data-state=loading] .t-price{width:70%;margin-left:auto;margin-right:auto}
+.tag[data-state=loading] .t-pct{width:55%;margin:0 auto}
+@keyframes sh{to{background-position:-200% 0}}
+.t-error{display:none;text-align:center;margin-top:18px;padding:16px;border-radius:10px;background:var(--bad-bg);color:var(--bad)}
+.t-error h3{font:500 22px var(--display);margin:0 0 6px}
+.t-error p{margin:0 0 12px;font-size:14px}
+.t-error ul{text-align:left;margin:0 0 12px;padding-left:20px;font-size:13px}
+.tag[data-state=error] .t-error{display:block}
+.tag[data-state=error] .t-main{display:none}
+
+/* ---------- what-if ---------- */
+.section{margin-top:84px}
+/* tabs */
+.tabwrap{position:sticky;top:0;z-index:20;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabs{max-width:1200px;margin:auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:none;padding:14px 14px 12px;font-size:15px;color:var(--ink-2);border-bottom:2px solid transparent;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ox);font-weight:600}
+.tab .ti{font-size:17px;line-height:1}
+.tab .badge{font-size:11px;font-weight:600;background:var(--ox);color:var(--on-ox);border-radius:999px;padding:1px 7px}
+.panel{animation:fadein .25s ease}
+.panel[hidden]{display:none}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel > .section:first-child{margin-top:36px}
+.ctx{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 18px;margin:0 0 28px;font-size:14px;width:fit-content;max-width:100%}
+.ctx b{font-weight:600}
+.ctx button{border:1px solid var(--inv-bg);background:var(--inv-bg);color:var(--inv-fg);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
+/* falling items */
+#rain{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#rain span{position:absolute;top:-12vh;line-height:1;opacity:var(--o,.22);animation:fall var(--d,12s) linear var(--delay,0s) infinite;will-change:transform;transition:opacity .4s}
+#rain.swap span{opacity:0}
+@keyframes fall{0%{transform:translate3d(0,-10vh,0) rotate(var(--r0,0deg))}100%{transform:translate3d(var(--dx,0),125vh,0) rotate(var(--r1,180deg))}}
+body.no-rain #rain{display:none}
+.top,main,footer,.tabwrap{position:relative;z-index:1}
+.tabwrap{z-index:20}
+.rainbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink-2)}
+.rainbtn:hover{border-color:var(--ink-3);color:var(--ink)}
+.topright{display:flex;align-items:center;gap:14px}
+h2{font:400 clamp(30px,3.4vw,40px)/1.1 var(--display);letter-spacing:-.6px;margin:0 0 10px}
+.sec-lede{color:var(--ink-2);max-width:62ch;margin:0 0 28px}
+.whatif{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px}
+.card h3{margin:0 0 4px;font-size:16px}
+.card .sub{font-size:13px;color:var(--ink-3);margin:0 0 18px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:92px 1fr 74px;gap:12px;align-items:center;border:0;background:none;padding:4px 0;text-align:left;border-radius:6px}
+.bar:hover .bfill{background:var(--ink-2)}
+.bar .bname{font-size:14px}
+.bar .btrack{display:block;height:12px;border-radius:6px;background:var(--paper-2);overflow:hidden}
+.bar .bfill{display:block;height:100%;border-radius:6px;background:var(--bar);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.bar .bval{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.bar.cur .bfill{background:var(--ox)}
+.bar.cur .bname,.bar.cur .bval{font-weight:600}
+.insight{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-2);min-height:42px}
+.insight b{color:var(--ink)}
+.muted{color:var(--ink-3)}
+.empty{font-size:14px;color:var(--ink-3);padding:24px 0}
+
+/* ---------- compare ---------- */
+.compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.mini{position:relative;background:var(--stock);border:1px solid var(--stock-line);border-radius:12px;padding:22px 20px 18px}
+.mini .mb{font:500 21px var(--display)}
+.mini .mi{font-size:13px;color:var(--ink-2);margin:2px 0 14px}
+.mini .mp{font:500 38px/1 var(--display);letter-spacing:-1px}
+.mini .mr{font-size:13px;color:var(--ink-2);margin-top:6px}
+.mini .best{position:absolute;top:14px;right:14px;font-size:12px;background:var(--ox);color:var(--on-ox);border-radius:999px;padding:3px 9px}
+.mini .x{position:absolute;bottom:12px;right:12px;border:0;background:none;color:var(--ink-3);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.mini .open{border:0;background:none;padding:0;color:var(--ox);font-size:13px;text-decoration:underline;text-underline-offset:3px;margin-top:12px}
+.slot{border:1px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--ink-3);font-size:14px;min-height:190px;padding:20px;background:transparent;width:100%}
+button.slot{border:1.5px dashed var(--ink-3);color:var(--ink)}
+button.slot:hover{border-color:var(--ox);background:var(--surface)}
+button.slot b{font:500 34px/1 var(--display);color:var(--ox)}
+button.slot span{font-weight:600}
+button.slot small{color:var(--ink-3);font-size:13px;max-width:28ch}
+button.slot:disabled{opacity:.55;cursor:not-allowed}
+
+/* ---------- brand showdown ---------- */
+.showdown{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:28px;align-items:start}
+.podium{display:grid;gap:10px}
+.prow{display:grid;grid-template-columns:28px 150px 1fr 120px;gap:14px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:left;width:100%}
+.prow:hover{border-color:var(--ink-3)}
+.prow .rk{font:500 22px var(--display);color:var(--ink-3)}
+.prow .pb{font:500 18px var(--display)}
+.prow .pb small{display:block;font:400 12px var(--sans);color:var(--ink-3)}
+.prow .pt{height:10px;border-radius:5px;background:var(--paper-2);overflow:hidden}
+.prow .pf{display:block;height:100%;background:var(--bar);border-radius:5px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.prow .pv{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.prow .pv b{display:block;font:500 20px var(--display)}
+.prow.win{border-color:var(--ox);background:var(--ox-soft)}
+.prow.win .rk{color:var(--ox)}
+.prow.win .pf{background:var(--ox)}
+.prow.cur .pb::after{content:" (yours)";font:400 12px var(--sans);color:var(--ox)}
+.verdict{background:var(--inv-bg);color:var(--inv-fg);border-radius:16px;padding:26px}
+.verdict h3{font:400 28px/1.15 var(--display);margin:0 0 10px}
+.verdict p{margin:0 0 10px;color:var(--inv-muted);font-size:14px}
+.verdict b{color:var(--inv-fg)}
+
+/* ---------- guess game ---------- */
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.listing{background:var(--stock);border:1px solid var(--stock-line);border-radius:16px;padding:28px;position:relative}
+.listing .lno{font-size:13px;color:var(--ink-3)}
+.listing .lb{font:500 30px/1.1 var(--display);margin:8px 0 4px}
+.listing .lm{color:var(--ink-2);margin:0 0 18px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.facts span{background:var(--paper);border-radius:999px;padding:5px 12px;font-size:13px}
+.guessbox label{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+.guessout{font:500 40px/1 var(--display);margin:8px 0 2px}
+.guessout small{font:400 14px var(--sans);color:var(--ink-2);margin-left:8px}
+.scoreboard{display:flex;gap:10px;margin-bottom:16px}
+.scoreboard div{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.scoreboard b{display:block;font:500 30px/1 var(--display)}
+.scoreboard span{font-size:13px;color:var(--ink-3)}
+.reveal{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px}
+.reveal h3{font:400 26px/1.15 var(--display);margin:0 0 14px}
+.rv{display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:15px;align-items:baseline}
+.rv .lab{color:var(--ink-2)}
+.rv .val{font-variant-numeric:tabular-nums;text-align:right}
+.rv .val small{color:var(--ink-3);margin-left:6px}
+.rv .real{font-weight:600;color:var(--ox)}
+.track3{position:relative;height:56px;margin:22px 0 6px}
+.track3 .ln{position:absolute;left:0;right:0;top:26px;height:4px;border-radius:2px;background:var(--paper-2)}
+.track3 .pin{position:absolute;top:8px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--ink-2);white-space:nowrap;transition:left .6s cubic-bezier(.2,.8,.2,1)}
+.track3 .pin i{width:14px;height:14px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.3);margin-top:3px}
+.track3 .pin.you i{background:var(--gold)}
+.track3 .pin.model i{background:var(--ink-2)}
+.track3 .pin.real i{background:var(--ox)}
+.track3 .pin.you{top:30px;flex-direction:column-reverse}
+.track3 .pin.you i{margin:0 0 3px}
+.gnote{font-size:12px;color:var(--ink-3);margin-top:14px}
+
+/* ---------- fine print, made readable ---------- */
+.faq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px}
+.q h3{font:400 22px/1.2 var(--display);margin:0 0 10px}
+.q p{color:var(--ink-2);font-size:14px;margin:0 0 10px}
+.q p:last-child{margin-bottom:0}
+.q.wide{grid-column:span 2}
+.q.dark{background:var(--ink);border-color:var(--ink)}
+.q.dark h3{color:var(--inv-fg)}
+.q.dark p{color:#d8d5e2}
+.q.dark a{color:#f0c9cf}
+.misses{display:grid;gap:10px;margin:14px 0 6px}
+.miss{display:grid;grid-template-columns:150px 1fr 54px;gap:12px;align-items:center;font-size:13px}
+.miss .mt{height:10px;border-radius:5px;background:var(--paper-2)}
+.miss .mf{height:100%;border-radius:5px;background:var(--bar)}
+.miss.ours .mf{background:var(--ox)}
+.miss b{text-align:right;font-variant-numeric:tabular-nums}
+.diet{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:14px 0 10px;gap:2px}
+.diet span{display:block;height:100%}
+.dlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-2)}
+.dlegend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.bigstat{font:500 46px/1 var(--display);color:var(--ox);margin:4px 0 8px}
+footer{max-width:1200px;margin:auto;padding:28px 24px 48px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-3)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--inv-bg);color:var(--inv-fg);padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* tag links, flip, back */
+.t-links{display:flex;justify-content:center;gap:6px 18px;flex-wrap:wrap;margin-top:14px}
+.t-links button{border:0;background:none;padding:2px 0;font-size:13px;color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.t-links button:hover{color:var(--ox);text-decoration-color:var(--ox)}
+.t-links button:disabled{opacity:.45;cursor:not-allowed}
+.stage{perspective:1400px}
+.tag{transition:transform .2s ease-in}
+.tag.flipping{transform:rotateY(90deg)}
+.t-back{display:none}
+.tag[data-side=back] .t-main,.tag[data-side=back] .t-error{display:none}
+.tag[data-side=back] .t-back{display:block}
+.care{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.care li{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:9px 12px;border-radius:8px;background:var(--paper)}
+.care li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.care li.up b{color:var(--ok)}
+.care li.down b{color:var(--bad)}
+.care li.here{outline:1px solid var(--ox);background:var(--ox-soft)}
+.tips{margin:18px 0 0;padding-left:18px;font-size:13px;color:var(--ink-2)}
+.tips li{margin-bottom:6px}
+.backh{font-size:13px;color:var(--ink-3);margin:16px 0 8px;text-align:left}
+/* closet */
+.closet{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.ctotal .cbig{font:500 clamp(48px,6vw,72px)/1 var(--display);letter-spacing:-2px;margin:6px 0 8px}
+.ctotal .csub{color:var(--ink-2);font-size:14px}
+.stack{display:flex;height:18px;border-radius:9px;overflow:hidden;gap:2px;margin:22px 0 10px;background:var(--paper-2)}
+.stack span{display:block;height:100%}
+.slegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-2)}
+.slegend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.clist{display:grid;gap:10px}
+.citem{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;background:var(--stock);border:1px solid var(--stock-line);border-radius:12px;padding:14px 18px}
+.citem .cb{font:500 19px var(--display)}
+.citem .ci{font-size:13px;color:var(--ink-2)}
+.citem .cp{font:500 26px var(--display);text-align:right}
+.citem .cs{font-size:12px;color:var(--ink-3);text-align:right}
+.citem .cx{grid-column:1/-1;justify-self:start;border:0;background:none;padding:0;font-size:12px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px}
+/* goal finder */
+.goalform{display:grid;grid-template-columns:200px minmax(0,1fr) 190px auto;gap:18px;align-items:end;margin-bottom:26px}
+.goalform select{height:46px}
+.goalform .btn{height:46px;padding:0 22px;flex:none}
+.gstatus{font-size:14px;color:var(--ink-2);margin:0 0 14px;min-height:20px}
+.gcard{display:grid;grid-template-columns:28px 1fr auto;gap:14px;align-items:center;padding:14px 18px;border-radius:12px;background:var(--surface);border:1px solid var(--line);width:100%;text-align:left;margin-bottom:10px}
+.gcard:hover{border-color:var(--ink-3)}
+.gcard .rk{font:500 22px var(--display);color:var(--ink-3)}
+.gcard .gb{font:500 19px var(--display)}
+.gcard .gb small{display:block;font:400 12px var(--sans);color:var(--ink-3)}
+.gcard .gv{text-align:right;font-size:13px;color:var(--ink-2)}
+.gcard .gv b{display:block;font:500 22px var(--display);color:var(--ink)}
+.gcard.win{border-color:var(--ox);background:var(--ox-soft)}
+.gcard.win .rk{color:var(--ox)}
+.gcard.out{opacity:.6}
+/* game extras */
+.scoreboard .streak b::before{content:"🔥 ";font-size:22px}
+.confetti{position:fixed;top:0;left:0;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:60}
+@media (max-width:900px){
+  .closet{grid-template-columns:1fr}
+  .goalform{grid-template-columns:1fr 1fr}
+  .goalform .btn{grid-column:1/-1}
+  .hero{grid-template-columns:1fr;gap:12px}
+  .stage{position:static;max-width:520px;margin:0 auto;width:100%}
+  .whatif,.showdown,.game{grid-template-columns:1fr}
+  .compare{grid-template-columns:1fr}
+  .slot{min-height:90px}
+  .faq{grid-template-columns:1fr}
+  .q.wide{grid-column:auto}
+}
+@media (min-width:901px) and (max-width:1100px){ .whatif{grid-template-columns:1fr 1fr} .whatif .card:last-child{grid-column:span 2} }
+@media (max-width:520px){
+  .top{padding:16px}
+  main{padding:0 16px 48px}
+  .brands{grid-template-columns:repeat(2,1fr)}
+  .price{grid-template-columns:1fr}
+  .tag{padding:52px 22px 24px}
+  .bar{grid-template-columns:78px 1fr 64px;gap:8px}
+  .status .txt{font-size:12px}
+  .prow{grid-template-columns:22px 1fr 96px;gap:10px}
+  .prow .pt{display:none}
+  .miss{grid-template-columns:110px 1fr 46px}
+}
+@media (max-width:520px){.tabs{padding:0 10px}.tab{padding:12px 10px 10px;font-size:14px}.rainbtn .rl{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important} #rain{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brandmark" href="/">resale<span>lab</span></a>
+  <div class="topright">
+    <button class="rainbtn" id="themeBtn" type="button" aria-pressed="false"><span aria-hidden="true" id="themeIcon">☾</span> <span class="rl" id="themeLbl">Evening mode</span></button>
+    <button class="rainbtn" id="rainBtn" type="button" aria-pressed="true"><span aria-hidden="true" id="rainIcon">👜</span> <span class="rl" id="rainLbl">Falling items on</span></button>
+    <div class="status" id="status" data-state="checking" role="status" aria-live="polite"><i aria-hidden="true"></i><span class="txt" id="statusText">Connecting to the model</span></div>
+  </div>
+</header>
+<div id="rain" aria-hidden="true"></div>
+<div class="tabwrap">
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="tab-price" aria-controls="panel-price" data-tab="price"><span class="ti" aria-hidden="true">🏷️</span>Price it</button>
+    <button class="tab" role="tab" id="tab-whatif" aria-controls="panel-whatif" data-tab="whatif"><span class="ti" aria-hidden="true">🎚️</span>What changes it</button>
+    <button class="tab" role="tab" id="tab-showdown" aria-controls="panel-showdown" data-tab="showdown"><span class="ti" aria-hidden="true">🏆</span>Brand showdown</button>
+    <button class="tab" role="tab" id="tab-compare" aria-controls="panel-compare" data-tab="compare"><span class="ti" aria-hidden="true">⚖️</span>Compare<span class="badge" id="cmpBadge" hidden>0</span></button>
+    <button class="tab" role="tab" id="tab-closet" aria-controls="panel-closet" data-tab="closet"><span class="ti" aria-hidden="true">👗</span>My closet<span class="badge" id="closetBadge" hidden>0</span></button>
+    <button class="tab" role="tab" id="tab-goal" aria-controls="panel-goal" data-tab="goal"><span class="ti" aria-hidden="true">💰</span>Goal finder</button>
+    <button class="tab" role="tab" id="tab-game" aria-controls="panel-game" data-tab="game"><span class="ti" aria-hidden="true">🎯</span>Guess game</button>
+  </nav>
+</div>
+
+<main>
+  <div class="panel" role="tabpanel" id="panel-price" aria-labelledby="tab-price">
+  <section class="hero" aria-label="Price an item">
+    <div>
+      <h1>What would it list for on resale?</h1>
+      <p class="lede">Pick a SouthPark Mall brand and describe the piece. The tag shows the asking price a Rebag seller would likely list it at, and it updates as you change anything.</p>
+
+      <div class="field" role="group" aria-labelledby="lblBrand">
+        <div class="flabel"><span id="lblBrand">Brand</span><small id="brandNote"></small></div>
+        <div class="brands" id="brandTiles"></div>
+        <div class="more"><label for="moreBrands">Other brands</label><select id="moreBrands"></select></div>
+      </div>
+
+      <div class="field" role="group" aria-labelledby="lblType">
+        <div class="flabel"><span id="lblType">Item</span><small id="typeNote"></small></div>
+        <div class="chips" id="typeChips"></div>
+      </div>
+
+      <div class="field">
+        <div class="flabel"><label for="cond">Condition</label><small id="condDesc"></small></div>
+        <input type="range" id="cond" min="0" max="5" step="1" value="3" aria-describedby="condDesc">
+        <div class="scale" id="condScale" aria-hidden="true"></div>
+      </div>
+
+      <div class="field" role="group" aria-labelledby="lblAge">
+        <div class="flabel"><span id="lblAge">How old is it?</span><small id="ageNote"></small></div>
+        <div class="chips" id="ageChips"></div>
+      </div>
+
+      <div class="field">
+        <div class="flabel"><label for="price">Retail price today</label><small>$495 to $14,800</small></div>
+        <div class="price">
+          <div class="money"><span aria-hidden="true">$</span><input id="price" type="number" inputmode="numeric" min="495" max="14800" step="5" aria-describedby="priceErr"></div>
+          <input type="range" id="priceSlider" min="495" max="14800" step="5" aria-label="Retail price slider">
+        </div>
+        <div class="ferr" id="priceErr" role="alert"></div>
+      </div>
+
+      <div class="tries" id="tries"><span>Try</span></div>
+    </div>
+
+    <div class="stage">
+      <svg class="string" viewBox="0 0 120 56" aria-hidden="true"><path d="M60 54 C40 30 20 18 8 0 M60 54 C80 30 100 18 112 0" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ox)"/></svg>
+      <article class="tag" id="tag" data-state="loading" aria-live="polite" aria-busy="true">
+        <div class="t-main">
+          <div class="t-brand" id="tBrand">&nbsp;</div>
+          <div class="t-item" id="tItem">&nbsp;</div>
+          <hr class="t-rule">
+          <div class="t-lbl">Likely asking price</div>
+          <div class="t-price" id="tPrice">$0,000</div>
+          <div class="t-pct" id="tPct">&nbsp;</div>
+          <div class="gauge" aria-hidden="true">
+            <div class="g-track"></div>
+            <div class="g-band" id="gBand"></div>
+            <div class="g-tick" id="gMed"><em id="gMedLbl"></em></div>
+            <div class="g-tick cap" style="left:83.3%"><em>83.3% highest seen</em></div>
+            <div class="g-dot" id="gDot" style="left:0"></div>
+          </div>
+          <div class="g-axis" aria-hidden="true"><span>0% of retail</span><span>100%</span></div>
+          <div class="t-range" id="tRange"></div>
+          <ul class="t-notes" id="tNotes"></ul>
+          <div class="t-actions">
+            <button class="btn" id="saveBtn" type="button">Add to compare</button>
+            <button class="btn ghost" id="closetBtn" type="button">Add to my closet</button>
+          </div>
+          <div class="t-links">
+            <button type="button" id="flipBtn">Flip the tag</button>
+            <button type="button" id="imgBtn">Save as image</button>
+            <button type="button" id="shareBtn">Copy link</button>
+          </div>
+        </div>
+        <div class="t-back">
+          <div class="t-brand">Keep its value</div>
+          <div class="t-item" id="bItem"></div>
+          <hr class="t-rule">
+          <div id="bBody"></div>
+          <div class="t-links"><button type="button" id="flipBack">Flip back to the price</button></div>
+        </div>
+        <div class="t-error" role="alert">
+          <h3 id="eTitle">Couldn't price this item</h3>
+          <p id="eMsg"></p>
+          <ul id="eList"></ul>
+          <button class="btn" id="retryBtn" type="button">Try again</button>
+        </div>
+        <div class="t-foot" id="tFoot"></div>
+      </article>
+    </div>
+  </section>
+
+  </div>
+  <div class="panel" role="tabpanel" id="panel-whatif" aria-labelledby="tab-whatif" hidden>
+  <section class="section" aria-labelledby="whatifTitle">
+    <h2 id="whatifTitle">What changes the price</h2>
+    <p class="sec-lede">The same item, priced by the model in every condition, at every age and at different retail prices. Click a bar to switch the tag to it.</p>
+    <div class="ctx"><span>Showing: <b class="ctxItem"></b></span><button type="button" class="ctxBtn">Change item</button></div>
+
+    <div class="whatif">
+      <div class="card">
+        <h3>By condition</h3>
+        <p class="sub" id="condSub">Asking price as a share of retail</p>
+        <div class="bars" id="condBars"></div>
+        <div class="insight" id="condInsight"></div>
+      </div>
+      <div class="card">
+        <h3>By age</h3>
+        <p class="sub" id="ageSub">Only Louis Vuitton and Chanel have age data</p>
+        <div class="bars" id="ageBars"></div>
+        <div class="insight" id="ageInsight"></div>
+      </div>
+      <div class="card">
+        <h3>By retail price</h3>
+        <p class="sub" id="retailSub">Same item at different price points</p>
+        <div class="bars" id="retailBars"></div>
+        <div class="insight" id="retailInsight"></div>
+      </div>
+    </div>
+  </section>
+
+  </div>
+  <div class="panel" role="tabpanel" id="panel-showdown" aria-labelledby="tab-showdown" hidden>
+  <section class="section" aria-labelledby="sdTitle">
+    <h2 id="sdTitle">Brand showdown</h2>
+    <p class="sec-lede" id="sdLede">Same item type, same condition, same retail price. Only the name on it changes. Which brand would keep the most of its price?</p>
+    <div class="ctx"><span>Showing: <b class="ctxItem"></b></span><button type="button" class="ctxBtn">Change item</button></div>
+    <div class="showdown">
+      <div class="podium" id="podium"><div class="empty">Price an item above to start the showdown.</div></div>
+      <div class="verdict" id="verdict"><h3>Waiting for a tag</h3><p>Once the tag has a price, the model prices the same piece under every brand that sells it.</p></div>
+    </div>
+  </section>
+
+  </div>
+  <div class="panel" role="tabpanel" id="panel-compare" aria-labelledby="tab-compare" hidden>
+  <section class="section" aria-labelledby="cmpTitle">
+    <h2 id="cmpTitle">Compare before you buy</h2>
+    <p class="sec-lede">Torn between pieces? Set up the tag, click an empty slot to add it, then change the tag and add the next one. The piece that keeps the most of its price gets the ribbon.</p>
+    <div class="ctx"><span>Showing: <b class="ctxItem"></b></span><button type="button" class="ctxBtn">Change item</button></div>
+    <div class="compare" id="compare"></div>
+  </section>
+
+  </div>
+  <div class="panel" role="tabpanel" id="panel-closet" aria-labelledby="tab-closet" hidden>
+  <section class="section" aria-labelledby="closetTitle">
+    <h2 id="closetTitle">My closet</h2>
+    <p class="sec-lede">Add the pieces you already own, one tag at a time, and see what your whole closet would list for on Rebag. It's saved in this browser only.</p>
+    <div class="closet">
+      <div class="card ctotal" id="ctotal"></div>
+      <div class="clist" id="clist"></div>
+    </div>
+  </section>
+  </div>
+  <div class="panel" role="tabpanel" id="panel-goal" aria-labelledby="tab-goal" hidden>
+  <section class="section" aria-labelledby="goalTitle">
+    <h2 id="goalTitle">Goal finder</h2>
+    <p class="sec-lede">Want a piece that could get you a certain amount back later? Set a goal and the model searches every brand for the lowest retail price that would likely list for at least that much.</p>
+    <form class="goalform" id="goalForm" novalidate>
+      <div>
+        <div class="flabel"><label for="goalAmt">Get back at least</label></div>
+        <div class="money"><span aria-hidden="true">$</span><input id="goalAmt" type="number" inputmode="numeric" min="100" max="12000" step="50" value="1000" aria-describedby="goalErr"></div>
+      </div>
+      <div role="group" aria-labelledby="goalTypeLbl">
+        <div class="flabel"><span id="goalTypeLbl">Item</span></div>
+        <div class="chips" id="goalTypes"></div>
+      </div>
+      <div>
+        <div class="flabel"><label for="goalCond">If you keep it in</label></div>
+        <select id="goalCond"></select>
+      </div>
+      <button class="btn" type="submit" id="goalBtn">Find what to buy</button>
+    </form>
+    <div class="ferr" id="goalErr" role="alert"></div>
+    <p class="gstatus" id="goalStatus" aria-live="polite">Pick a goal and press Find what to buy.</p>
+    <div id="goalResults"></div>
+  </section>
+  </div>
+  <div class="panel" role="tabpanel" id="panel-game" aria-labelledby="tab-game" hidden>
+  <section class="section" aria-labelledby="gameTitle">
+    <h2 id="gameTitle">Guess the listing</h2>
+    <p class="sec-lede">These are real listings from our data. Guess what each one was listed for, then see who got closer: you or the model.</p>
+    <div class="game">
+      <div class="listing">
+        <div class="scoreboard" aria-live="polite">
+          <div><b id="scYou">0</b><span>rounds you won</span></div>
+          <div><b id="scModel">0</b><span>rounds the model won</span></div>
+          <div class="streak"><b id="scStreak">0</b><span id="scBest">win streak</span></div>
+        </div>
+        <div class="lno" id="gNo"></div>
+        <div class="lb" id="gBrand"></div>
+        <p class="lm" id="gModel"></p>
+        <div class="facts" id="gFacts"></div>
+        <div class="guessbox">
+          <label for="gGuess">Your guess: what share of retail was it listed at?</label>
+          <input type="range" id="gGuess" min="10" max="90" step="1" value="60">
+          <div class="guessout" id="gOut"></div>
+          <button class="btn" id="gReveal" type="button" style="margin-top:16px;width:100%">Lock in my guess</button>
+        </div>
+      </div>
+      <div class="reveal" id="gReveal2" aria-live="polite">
+        <h3 id="gHead">Make a guess to see the real price</h3>
+        <div id="gBody"><p class="muted">Slide to your guess, then lock it in. The model guesses too, live, using only the same five facts you can see.</p></div>
+      </div>
+    </div>
+  </section>
+  </div>
+</main>
+
+<footer>
+  <span>resale lab, a class project for DTSC 3602 at UNC Charlotte. Not affiliated with Rebag or SouthPark Mall.</span>
+  <span>Model API: <a href="https://jaiamcgee--luxury-resale-d4-web.us-east.modal.run/docs" target="_blank" rel="noopener">docs on Modal</a></span>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- facts from the training data (data/clean/train.csv, rows with a target) ---------- */
+const BRANDS = {
+  "Louis Vuitton":   {n:722, median:65.0, types:{Handbag:675, Accessory:38, Shoes:6, Jewelry:2, Watch:1}},
+  "Gucci":           {n:615, median:60.8, types:{Handbag:593, Accessory:12, Shoes:8, Watch:2}},
+  "Chanel":          {n:207, median:63.3, types:{Handbag:189, Accessory:8, Shoes:8, Jewelry:2}},
+  "Saint Laurent":   {n:172, median:65.0, types:{Handbag:169, Accessory:2, Shoes:1}},
+  "Balenciaga":      {n:58,  median:52.2, types:{Handbag:54, Shoes:4}},
+  "Tiffany & Co.":   {n:30,  median:65.6, types:{Jewelry:29, Watch:1}},
+  "Burberry":        {n:21,  median:53.5, types:{Handbag:21}},
+  "Dolce & Gabbana": {n:7,   median:59.9, types:{Handbag:7}},
+  "David Yurman":    {n:3,   median:63.9, types:{Jewelry:3}},
+  "Omega":           {n:3,   median:68.9, types:{Watch:3}},
+  "Breitling":       {n:1,   median:52.2, types:{Watch:1}},
+};
+const MAIN_BRANDS = ["Louis Vuitton", "Gucci", "Chanel", "Saint Laurent"];
+const AGE_BRANDS = ["Louis Vuitton", "Chanel"];
+const CONDS = [
+  ["Fair", "Heavy wear or damage"], ["Good", "Noticeable wear"], ["Very Good", "Some visible wear"],
+  ["Great", "Light wear"], ["Excellent", "Barely used"], ["Pristine", "Like new"],
+];
+const AGES = [["5 or less", "5 years or less"], ["6-10", "6 to 10 years"], ["11-20", "11 to 20 years"], ["Over 20", "Over 20 years"]];
+const PRICE_MIN = 495, PRICE_MAX = 14800, TOP = 83.3, MAE = 10.5, FEW = 30, TIMEOUT_MS = 50000;
+const EXAMPLES = [
+  ["a Louis Vuitton handbag", {brand:"Louis Vuitton", item_type:"Handbag", condition:"Excellent", age_band:"5 or less", estimated_retail_price:2350}],
+  ["a Chanel flap bag", {brand:"Chanel", item_type:"Handbag", condition:"Great", age_band:"11-20", estimated_retail_price:8200}],
+  ["Gucci shoes", {brand:"Gucci", item_type:"Shoes", condition:"Very Good", age_band:null, estimated_retail_price:980}],
+  ["Tiffany jewelry", {brand:"Tiffany & Co.", item_type:"Jewelry", condition:"Excellent", age_band:null, estimated_retail_price:3600}],
+];
+
+const $ = id => document.getElementById(id);
+const usd = v => new Intl.NumberFormat("en-US", {style:"currency", currency:"USD", maximumFractionDigits:0}).format(v);
+const pct = v => `${v.toFixed(1)}%`;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = {get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+               set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }};
+
+/* ---------- state ---------- */
+const S = {brand:"Gucci", item_type:"Handbag", condition:"Very Good", age_band:null, estimated_retail_price:2000};
+let last = null, reqId = 0, whatId = 0, debounce = null, whatDebounce = null;
+let compare = store.get("resalelab.compare", []);
+
+/* ---------- build controls ---------- */
+function el(tag, attrs = {}, html = "") { const e = document.createElement(tag); Object.assign(e, attrs); if (html) e.innerHTML = html; return e; }
+
+MAIN_BRANDS.forEach(b => {
+  const t = el("button", {type:"button", className:"btile"}, `<b>${b}</b><span>${BRANDS[b].n} listings</span>`);
+  t.dataset.brand = b; t.addEventListener("click", () => setBrand(b)); $("brandTiles").append(t);
+});
+$("moreBrands").append(el("option", {value:"", textContent:"Choose another brand"}));
+Object.keys(BRANDS).filter(b => !MAIN_BRANDS.includes(b)).forEach(b =>
+  $("moreBrands").append(el("option", {value:b, textContent:`${b} (${BRANDS[b].n} listings)`})));
+$("moreBrands").addEventListener("change", e => e.target.value && setBrand(e.target.value));
+
+CONDS.forEach(([c]) => $("condScale").append(el("span", {textContent:c})));
+$("cond").addEventListener("input", e => { S.condition = CONDS[+e.target.value][0]; paint(); schedule(); });
+
+function setBrand(b) {
+  S.brand = b;
+  if (!BRANDS[b].types[S.item_type]) S.item_type = Object.entries(BRANDS[b].types).sort((x, y) => y[1] - x[1])[0][0];
+  if (!AGE_BRANDS.includes(b)) S.age_band = null;
+  paint(); schedule(0);
+}
+function setPrice(v, fromSlider) {
+  S.estimated_retail_price = v;
+  if (typeof updateCtx === "function") updateCtx();
+  if (fromSlider) $("price").value = v;
+  else $("priceSlider").value = Math.min(PRICE_MAX, Math.max(PRICE_MIN, v || PRICE_MIN));
+  schedule();
+}
+$("price").addEventListener("input", e => setPrice(Number(e.target.value), false));
+$("priceSlider").addEventListener("input", e => setPrice(Number(e.target.value), true));
+
+EXAMPLES.forEach(([label, v], i) => {
+  const b = el("button", {type:"button", textContent:label});
+  b.addEventListener("click", () => load(v));
+  $("tries").append(b);
+});
+
+function load(v) { Object.assign(S, v); $("price").value = S.estimated_retail_price; $("priceSlider").value = S.estimated_retail_price; paint(); schedule(0); }
+
+/* ---------- paint the controls from state ---------- */
+function paint() {
+  document.querySelectorAll(".btile").forEach(t => t.setAttribute("aria-pressed", String(t.dataset.brand === S.brand)));
+  $("moreBrands").value = MAIN_BRANDS.includes(S.brand) ? "" : S.brand;
+  const B = BRANDS[S.brand];
+  $("brandNote").textContent = B.n < FEW ? `Only ${B.n} listings, so estimates are rough` : `Typical listing: ${pct(B.median)} of retail`;
+
+  $("typeChips").innerHTML = "";
+  Object.entries(B.types).sort((a, b) => b[1] - a[1]).forEach(([t, n]) => {
+    const c = el("button", {type:"button", className:"chip"}, `${t}<small>${n}</small>`);
+    c.setAttribute("aria-pressed", String(t === S.item_type));
+    c.setAttribute("aria-label", `${t}, ${n} listings`);
+    c.addEventListener("click", () => { S.item_type = t; paint(); schedule(0); });
+    $("typeChips").append(c);
+  });
+  const tn = B.types[S.item_type] || 0;
+  $("typeNote").textContent = tn < FEW ? `Few examples (${tn})` : "";
+
+  const ci = CONDS.findIndex(c => c[0] === S.condition);
+  $("cond").value = ci; $("cond").setAttribute("aria-valuetext", S.condition);
+  $("condDesc").textContent = `${S.condition}: ${CONDS[ci][1].toLowerCase()}`;
+  [...$("condScale").children].forEach((s, i) => s.classList.toggle("on", i === ci));
+
+  const ageOK = AGE_BRANDS.includes(S.brand);
+  $("ageChips").innerHTML = "";
+  [...AGES, [null, "I don't know"]].forEach(([v, label]) => {
+    const c = el("button", {type:"button", className:"chip", textContent:label, disabled:!ageOK && v !== null});
+    c.setAttribute("aria-pressed", String(S.age_band === v));
+    c.addEventListener("click", () => { S.age_band = v; paint(); schedule(0); });
+    $("ageChips").append(c);
+  });
+  $("ageNote").textContent = ageOK ? "Read from the date code or serial" : `Not used for ${S.brand}`;
+  if (typeof updateRain === "function" && $("rain").children.length) { updateRain(); updateCtx(); }
+}
+
+/* ---------- validation ---------- */
+function priceError() {
+  const v = S.estimated_retail_price;
+  if (!v && v !== 0) return "Enter the retail price.";
+  if (!Number.isFinite(v) || v <= 0) return "The retail price has to be a positive number.";
+  if (v < PRICE_MIN || v > PRICE_MAX) return `Enter a price from ${usd(PRICE_MIN)} to ${usd(PRICE_MAX)}. That's the range the model learned from.`;
+  return "";
+}
+
+/* ---------- API (same-origin Vercel functions that forward to Modal) ---------- */
+async function callJSON(url, opts = {}) {
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const r = await fetch(url, {...opts, signal:ctrl.signal});
+    let data = null; try { data = await r.json(); } catch {}
+    return {ok:r.ok, status:r.status, data};
+  } finally { clearTimeout(t); }
+}
+const predict = body => callJSON("/api/predict", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+const payload = (over = {}) => ({brand:S.brand, item_type:S.item_type, condition:S.condition,
+  age_band:AGE_BRANDS.includes(S.brand) ? S.age_band : null, estimated_retail_price:S.estimated_retail_price, ...over});
+
+async function health() {
+  const status = (s, t) => { $("status").dataset.state = s; $("statusText").textContent = t; };
+  status("checking", "Connecting to the model");
+  const slow = setTimeout(() => status("waking", "Waking the model up"), 2500);
+  try {
+    const r = await callJSON("/api/health"); clearTimeout(slow);
+    r.ok && r.data && r.data.status === "ready" ? status("ok", "Live model connected") : status("down", "Model unavailable");
+  } catch { clearTimeout(slow); status("down", navigator.onLine ? "Model unreachable" : "You're offline"); }
+}
+
+/* ---------- main prediction ---------- */
+function schedule(delay = 350) {
+  clearTimeout(debounce);
+  const err = priceError();
+  $("priceErr").textContent = err; $("priceErr").classList.toggle("show", !!err);
+  $("price").setAttribute("aria-invalid", String(!!err));
+  syncURL();
+  if (err) return;
+  debounce = setTimeout(run, delay);
+}
+
+async function run() {
+  const id = ++reqId, body = payload(), tag = $("tag");
+  tag.dataset.state = "loading"; tag.setAttribute("aria-busy", "true");
+  setTagButtons(false);
+  $("tBrand").textContent = body.brand;
+  $("tItem").textContent = describe(body);
+  $("tFoot").textContent = "Pricing…";
+  const wake = setTimeout(() => { if (id === reqId) $("tFoot").textContent = "The model is waking up. The first price after a quiet spell can take up to 30 seconds."; }, 3500);
+  const t0 = performance.now();
+  try {
+    const r = await predict(body);
+    if (id !== reqId) return;                        // a newer request replaced this one
+    if (r.ok && r.data && Number.isFinite(r.data.predicted_percentage)) {
+      show(body, r.data, Math.round(performance.now() - t0));
+      $("status").dataset.state = "ok"; $("statusText").textContent = "Live model connected";
+      clearTimeout(whatDebounce); whatDebounce = setTimeout(whatIf, 500);
+    } else fail(r.status, r.data);
+  } catch (e) {
+    if (id !== reqId) return;
+    if (e.name === "AbortError") err("The model took too long", `No answer after ${TIMEOUT_MS / 1000} seconds. It may still be starting up, so try again in a moment.`);
+    else err(navigator.onLine ? "Couldn't reach the server" : "You're offline", "Check your connection and try again.");
+  } finally { clearTimeout(wake); if (id === reqId) tag.setAttribute("aria-busy", "false"); }
+}
+
+function describe(b) {
+  const age = b.age_band ? AGES.find(a => a[0] === b.age_band)[1].toLowerCase() : null;
+  return [b.item_type, b.condition, age, `${usd(b.estimated_retail_price)} retail`].filter(Boolean).join(", ");
+}
+
+function show(body, d, ms) {
+  const tag = $("tag"), p = d.predicted_percentage, B = BRANDS[body.brand];
+  last = {body, pct:p, price:d.predicted_asking_price};
+  tag.dataset.state = "ok"; setTagButtons(true);
+  if (!reduce) { tag.classList.remove("swing"); void tag.offsetWidth; tag.classList.add("swing"); }
+  countUp($("tPrice"), d.predicted_asking_price);
+  $("tPct").innerHTML = `<b>${pct(p)}</b> of ${usd(body.estimated_retail_price)} retail`;
+  const lo = Math.max(0, p - MAE), hi = p + MAE;
+  $("tRange").textContent = `Most similar items list between ${usd(body.estimated_retail_price * lo / 100)} and ${usd(body.estimated_retail_price * hi / 100)}.`;
+  const clamp = v => Math.max(0, Math.min(100, v));
+  $("gDot").style.left = clamp(p) + "%";
+  $("gBand").style.left = clamp(lo) + "%"; $("gBand").style.width = (clamp(hi) - clamp(lo)) + "%";
+  $("gMed").style.left = B.median + "%"; $("gMedLbl").textContent = `typical ${body.brand.split(" ")[0]}`;
+
+  const notes = [];
+  if (p > TOP) notes.push(["warn", `That's above ${TOP}% of retail, higher than any listing in the data. Read it as "near the top", not an exact price.`]);
+  if (B.n < FEW) notes.push(["warn", `Only ${B.n} ${body.brand} listings to learn from, so treat this as rough.`]);
+  else if ((B.types[body.item_type] || 0) < FEW) notes.push(["warn", `Only ${B.types[body.item_type] || 0} ${body.brand} ${body.item_type.toLowerCase()} listings to learn from.`]);
+  if (AGE_BRANDS.includes(body.brand) && !body.age_band) notes.push(["", "Add the item's age for a sharper estimate."]);
+  const diff = p - B.median;
+  if (Math.abs(diff) >= 0.5) notes.push(["", `${Math.abs(diff).toFixed(1)} points ${diff > 0 ? "above" : "below"} a typical ${body.brand} listing (${pct(B.median)}).`]);
+  $("tNotes").innerHTML = "";
+  notes.forEach(([k, t]) => $("tNotes").append(el("li", {className:k, textContent:t})));
+  $("tFoot").textContent = `Priced by the live model in ${ms} ms. An asking price, not a sale price.`;
+  drawCompare(); drawCloset();
+  if ($("tag").dataset.side === "back") renderBack();
+}
+
+function countUp(node, to) {
+  if (reduce) { node.textContent = usd(to); return; }
+  const from = Number(node.dataset.v || 0), t0 = performance.now(), dur = 550;
+  node.dataset.v = to;
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    node.textContent = usd(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+function fail(status, data) {
+  if (status === 422 && data && Array.isArray(data.detail))
+    return err("The model didn't accept that", "Change the field below and the tag will update:", data.detail.map(e => `${(e.loc || []).slice(1).join(" ") || "input"}: ${e.msg}`));
+  const d = data && typeof data.detail === "string" ? data.detail : "";
+  if (status === 504) return err("The model took too long", d || "Try again in a moment.");
+  if (status === 502) return err("The model is unreachable", d || "It may be restarting. Try again in a minute.");
+  err(status >= 500 ? "The model hit a problem" : `Request failed (${status})`, d || "Try again.");
+}
+function err(title, msg, list = []) {
+  $("tag").dataset.state = "error"; setTagButtons(false);
+  $("eTitle").textContent = title; $("eMsg").textContent = msg;
+  $("eList").innerHTML = ""; list.forEach(t => $("eList").append(el("li", {textContent:t})));
+  $("tFoot").textContent = "";
+  $("status").dataset.state = "down"; $("statusText").textContent = "Model unavailable";
+}
+$("retryBtn").addEventListener("click", () => { health(); schedule(0); });
+
+/* ---------- what-if: same item in every condition and age ---------- */
+function barRow(label, value, current, onClick) {
+  const b = el("button", {type:"button", className:"bar" + (current ? " cur" : "")},
+    `<span class="bname">${label}</span><span class="btrack"><span class="bfill" style="width:0"></span></span><span class="bval">${value == null ? "–" : pct(value)}</span>`);
+  b.setAttribute("aria-label", `${label}: ${value == null ? "not available" : pct(value) + " of retail"}${current ? " (current)" : ""}`);
+  b.addEventListener("click", onClick);
+  requestAnimationFrame(() => { b.querySelector(".bfill").style.width = value == null ? "0" : Math.min(100, value) + "%"; });
+  return b;
+}
+async function whatIf() {
+  const id = ++whatId, base = payload();
+  const ageOK = AGE_BRANDS.includes(base.brand);
+  $("condBars").innerHTML = '<div class="empty">Asking the model about each condition…</div>';
+  $("ageBars").innerHTML = ageOK ? '<div class="empty">Asking the model about each age…</div>' : "";
+  $("retailBars").innerHTML = '<div class="empty">Asking the model about other price points…</div>';
+  ["condInsight", "ageInsight", "retailInsight"].forEach(k => $(k).textContent = "");
+  $("condSub").textContent = `${base.brand} ${base.item_type.toLowerCase()}, ${usd(base.estimated_retail_price)} retail`;
+  $("retailSub").textContent = `${base.brand} ${base.item_type.toLowerCase()}, ${base.condition}`;
+  const ask = over => predict(payload(over)).then(r => r.ok ? r.data.predicted_percentage : null).catch(() => null);
+  const points = [...new Set([500, 1000, 2000, 3500, 6000, 10000, base.estimated_retail_price])].sort((x, y) => x - y);
+  const [cv, av, rv] = await Promise.all([
+    Promise.all(CONDS.map(([c]) => ask({condition:c}))),
+    ageOK ? Promise.all(AGES.map(([a]) => ask({age_band:a}))) : Promise.resolve([]),
+    Promise.all(points.map(p => ask({estimated_retail_price:p}))),
+  ]);
+  if (id !== whatId) return;
+  lastWhat = {key:JSON.stringify(base), base, cv, av};
+  if ($("tag").dataset.side === "back") renderBack();
+  showdown(base);
+
+  /* condition */
+  $("condBars").innerHTML = "";
+  [...CONDS].reverse().forEach(([c]) => { const v = cv[CONDS.findIndex(x => x[0] === c)];
+    $("condBars").append(barRow(c, v, c === base.condition, () => { S.condition = c; paint(); schedule(0); })); });
+  const ci = CONDS.findIndex(c => c[0] === base.condition);
+  if (cv.every(v => v != null)) {
+    const up = ci < 5 ? cv[ci + 1] - cv[ci] : null;
+    $("condInsight").innerHTML = up != null
+      ? `Keeping it one grade nicer, <b>${CONDS[ci + 1][0]}</b>, would add about <b>${usd(base.estimated_retail_price * up / 100)}</b> to the asking price.`
+      : `Already <b>Pristine</b>. From Fair to Pristine, the asking price moves by <b>${usd(base.estimated_retail_price * (cv[5] - cv[0]) / 100)}</b>.`;
+  } else $("condInsight").textContent = "Some conditions couldn't be priced. Try again in a moment.";
+
+  /* retail price */
+  $("retailBars").innerHTML = "";
+  points.forEach((p, i) => $("retailBars").append(barRow(usd(p), rv[i], p === base.estimated_retail_price, () => { setPrice(p, true); $("priceSlider").value = p; })));
+  if (rv.every(v => v != null)) {
+    const lo = rv[0], hi = rv[rv.length - 1];
+    $("retailInsight").innerHTML = hi < lo
+      ? `Pricier pieces keep a <b>smaller share</b> of retail: ${pct(lo)} at ${usd(points[0])} versus ${pct(hi)} at ${usd(points[points.length - 1])}.`
+      : `Pricier pieces keep about the same share of retail for this item.`;
+  }
+
+  /* age */
+  if (!ageOK) {
+    $("ageSub").textContent = "Only Louis Vuitton and Chanel have age data";
+    $("ageBars").innerHTML = `<div class="empty">${base.brand} listings don't carry a readable date code, so the model can't use age. Switch to Louis Vuitton or Chanel to see how age changes the price.</div>`;
+    return;
+  }
+  $("ageSub").textContent = `${base.brand} ${base.item_type.toLowerCase()}, ${base.condition}`;
+  $("ageBars").innerHTML = "";
+  AGES.forEach(([a, label], i) => $("ageBars").append(barRow(label.replace(" years", " yrs"), av[i], a === base.age_band, () => { S.age_band = a; paint(); schedule(0); })));
+  if (av.every(v => v != null)) {
+    const drop = av[0] - Math.min(...av);
+    $("ageInsight").innerHTML = `From newest to the lowest age group, the asking price drops by about <b>${usd(base.estimated_retail_price * drop / 100)}</b> (${drop.toFixed(1)} points).`;
+  }
+}
+
+/* ---------- brand showdown: same piece, every brand that sells that item type ---------- */
+let sdId = 0;
+async function showdown(base) {
+  const id = ++sdId;
+  const rivals = Object.keys(BRANDS).filter(b => BRANDS[b].types[base.item_type]);
+  const item = base.item_type.toLowerCase();
+  $("sdLede").textContent = `A ${base.condition.toLowerCase()} ${item} that retails for ${usd(base.estimated_retail_price)}. Only the name on it changes. Which brand would keep the most of its price?`;
+  $("podium").innerHTML = '<div class="empty">Pricing the same piece under every brand…</div>';
+  const vals = await Promise.all(rivals.map(b =>
+    predict({brand:b, item_type:base.item_type, condition:base.condition, age_band:null, estimated_retail_price:base.estimated_retail_price})
+      .then(r => r.ok ? r.data : null).catch(() => null)));
+  if (id !== sdId) return;
+  const rows = rivals.map((b, i) => ({b, d:vals[i], n:BRANDS[b].types[base.item_type]})).filter(r => r.d).sort((x, y) => y.d.predicted_percentage - x.d.predicted_percentage);
+  if (!rows.length) { $("podium").innerHTML = '<div class="empty">The model is busy. Try again in a moment.</div>'; return; }
+  const solid = rows.filter(r => r.n >= FEW), champ = solid[0] || rows[0];
+  $("podium").innerHTML = "";
+  rows.forEach((r, i) => {
+    const row = el("button", {type:"button", className:"prow" + (r === champ ? " win" : "") + (r.b === base.brand ? " cur" : "")},
+      `<span class="rk">${i + 1}</span><span class="pb"></span><span class="pt"><span class="pf" style="width:0"></span></span><span class="pv"></span>`);
+    row.querySelector(".pb").innerHTML = `${r.b}<small>${r.n} ${item} listing${r.n === 1 ? "" : "s"}${r.n < FEW ? ", few examples" : ""}</small>`;
+    row.querySelector(".pv").innerHTML = `<b>${usd(r.d.predicted_asking_price)}</b>${pct(r.d.predicted_percentage)}`;
+    row.setAttribute("aria-label", `${i + 1}. ${r.b}: ${usd(r.d.predicted_asking_price)}, ${pct(r.d.predicted_percentage)} of retail`);
+    row.addEventListener("click", () => { setBrand(r.b); openTab("price"); });
+    requestAnimationFrame(() => { row.querySelector(".pf").style.width = Math.min(100, r.d.predicted_percentage) + "%"; });
+    $("podium").append(row);
+  });
+  const mine = rows.find(r => r.b === base.brand);
+  const gap = mine && champ.b !== base.brand ? champ.d.predicted_asking_price - mine.d.predicted_asking_price : 0;
+  $("verdict").innerHTML = champ.b === base.brand
+    ? `<h3>${base.brand} wins this one.</h3><p>Of the brands with enough data, yours would keep the most of its price as a ${item}.</p><p>Age is left out for every brand so the match is fair.</p>`
+    : `<h3>${champ.b} holds up best.</h3><p>The same ${item} with a ${champ.b} name would likely list for about <b>${usd(gap)}</b> more than the ${base.brand} one.</p><p>Brands with under ${FEW} examples are shown but can't win, and age is left out for everyone so the match is fair. Click a brand to price it.</p>`;
+}
+
+/* ---------- compare ---------- */
+function drawCompare() {
+  const box = $("compare"); box.innerHTML = "";
+  if (typeof updateCtx === "function") updateCtx();
+  const best = compare.length > 1 ? compare.reduce((a, b) => (b.pct > a.pct ? b : a)) : null;
+  compare.forEach((c, i) => {
+    const m = el("div", {className:"mini"},
+      `<div class="mb"></div><div class="mi"></div><div class="mp"></div><div class="mr"></div>`);
+    m.querySelector(".mb").textContent = c.body.brand;
+    m.querySelector(".mi").textContent = describe(c.body);
+    m.querySelector(".mp").textContent = usd(c.price);
+    m.querySelector(".mr").textContent = `${pct(c.pct)} of retail`;
+    if (best === c) m.prepend(el("span", {className:"best", textContent:"Holds the most"}));
+    const open = el("button", {type:"button", className:"open", textContent:"Open this tag"});
+    open.addEventListener("click", () => { load(c.body); openTab("price"); });
+    const x = el("button", {type:"button", className:"x", textContent:"Remove"});
+    x.setAttribute("aria-label", `Remove ${c.body.brand} from compare`);
+    x.addEventListener("click", () => { compare.splice(i, 1); store.set("resalelab.compare", compare); drawCompare(); });
+    m.append(open, x); box.append(m);
+  });
+  const inList = last && compare.some(c => JSON.stringify(c.body) === JSON.stringify(last.body));
+  for (let i = compare.length; i < 3; i++) {
+    if (i === compare.length) {
+      const b = el("button", {type:"button", className:"slot"});
+      if (!last) { b.disabled = true; b.innerHTML = "<b>+</b><span>Add the current tag</span><small>Waiting for the tag to get a price.</small>"; }
+      else if (inList) { b.innerHTML = "<b>+</b><span>Change the tag to add another</span><small>This exact piece is already here. Pick a different brand, condition or price above.</small>";
+        b.addEventListener("click", () => openTab("price")); }
+      else { b.innerHTML = `<b>+</b><span>Add ${last.body.brand} ${last.body.item_type.toLowerCase()}</span><small>${usd(last.price)} asking, ${pct(last.pct)} of retail</small>`;
+        b.addEventListener("click", addCurrent); }
+      box.append(b);
+    } else box.append(el("div", {className:"slot", textContent:"Empty slot"}));
+  }
+}
+function addCurrent() {
+  if (!last) return toast("Wait for the tag to get a price first");
+  if (compare.some(c => JSON.stringify(c.body) === JSON.stringify(last.body))) return toast("That exact piece is already in compare");
+  if (compare.length >= 3) compare.shift();
+  compare.push(last);
+  store.set("resalelab.compare", compare); drawCompare(); toast(`Added ${last.body.brand} to compare`);
+}
+$("saveBtn").addEventListener("click", addCurrent);
+
+/* ---------- guess the listing: real listings from data/clean/train.csv ---------- */
+const GAME = [{"brand": "Gucci", "model": "GG Marmont Flap Card Case Diagonal Quilted Leather", "item_type": "Accessory", "condition": "Excellent", "age_band": null, "retail": 495.0, "asking": 405.0, "ratio": 81.8}, {"brand": "Gucci", "model": "Emily Hobo Guccissima Leather Medium", "item_type": "Handbag", "condition": "Very Good", "age_band": null, "retail": 2100.0, "asking": 950.0, "ratio": 45.2}, {"brand": "Chanel", "model": "Boy Shopping Tote Quilted Lambskin Large", "item_type": "Handbag", "condition": "Very Good", "age_band": "11-20", "retail": 5000.0, "asking": 2640.0, "ratio": 52.8}, {"brand": "Louis Vuitton", "model": "Locky Handbag Monogram Canvas with Leather BB", "item_type": "Handbag", "condition": "Fair", "age_band": "6-10", "retail": 2230.0, "asking": 1330.0, "ratio": 59.6}, {"brand": "Saint Laurent", "model": "Cassandra Top Handle Bag Leather Medium", "item_type": "Handbag", "condition": "Fair", "age_band": null, "retail": 3200.0, "asking": 2015.0, "ratio": 63.0}, {"brand": "Louis Vuitton", "model": "Men's Run Away Sneakers Monogram Canvas", "item_type": "Shoes", "condition": "Great", "age_band": "6-10", "retail": 1000.0, "asking": 480.0, "ratio": 48.0}, {"brand": "Louis Vuitton", "model": "Sarah Wallet Monogram Multicolor", "item_type": "Accessory", "condition": "Very Good", "age_band": "11-20", "retail": 810.0, "asking": 465.0, "ratio": 57.4}, {"brand": "Balenciaga", "model": "Papier A4 Zip Around Classic Studs Bag Leather Mini", "item_type": "Handbag", "condition": "Fair", "age_band": null, "retail": 1395.0, "asking": 400.0, "ratio": 28.7}, {"brand": "Saint Laurent", "model": "Le 57 Shoulder Bag Quilted Leather", "item_type": "Handbag", "condition": "Great", "age_band": null, "retail": 2850.0, "asking": 1140.0, "ratio": 40.0}, {"brand": "Gucci", "model": "Jackie 1961 Web Tote GG Canvas and Leather Medium", "item_type": "Handbag", "condition": "Excellent", "age_band": null, "retail": 2750.0, "asking": 1970.0, "ratio": 71.6}, {"brand": "Chanel", "model": "Wallet on Chain Quilted Lambskin", "item_type": "Handbag", "condition": "Fair", "age_band": "11-20", "retail": 3350.0, "asking": 1780.0, "ratio": 53.1}, {"brand": "Louis Vuitton", "model": "Cabas Piano Monogram Canvas", "item_type": "Handbag", "condition": "Very Good", "age_band": "Over 20", "retail": 2450.0, "asking": 1020.0, "ratio": 41.6}, {"brand": "Gucci", "model": "Ripstop Belt Bag GG Nylon and Leather", "item_type": "Handbag", "condition": "Pristine", "age_band": null, "retail": 1050.0, "asking": 735.0, "ratio": 70.0}, {"brand": "Chanel", "model": "Bicolor Gabrielle Hobo Quilted Aged Calfskin Medium", "item_type": "Handbag", "condition": "Excellent", "age_band": "6-10", "retail": 4700.0, "asking": 2220.0, "ratio": 47.2}, {"brand": "Louis Vuitton", "model": "Steamer Messenger Bag Monogram Taurillon Leather", "item_type": "Handbag", "condition": "Great", "age_band": "5 or less", "retail": 3500.0, "asking": 2460.0, "ratio": 70.3}, {"brand": "Tiffany & Co.", "model": "Fleur de Lis Key Ring 18K Rose Gold and Diamonds", "item_type": "Jewelry", "condition": "Excellent", "age_band": null, "retail": 2700.0, "asking": 1645.0, "ratio": 60.9}];
+let gi = Math.floor(Math.random() * GAME.length), gLocked = false;
+const score = store.get("resalelab.score", {you:0, model:0});
+function gameDraw() {
+  const g = GAME[gi]; gLocked = false;
+  $("gNo").textContent = `Listing ${gi + 1} of ${GAME.length}`;
+  $("gBrand").textContent = g.brand; $("gModel").textContent = g.model;
+  $("gFacts").innerHTML = "";
+  [g.item_type, g.condition, g.age_band ? AGES.find(a => a[0] === g.age_band)[1] : "Age unknown", `${usd(g.retail)} retail`]
+    .forEach(t => $("gFacts").append(el("span", {textContent:t})));
+  $("gGuess").disabled = false; $("gGuess").value = 60; gameOut();
+  $("gReveal").textContent = "Lock in my guess";
+  $("gHead").textContent = "Make a guess to see the real price";
+  $("gBody").innerHTML = '<p class="muted">Slide to your guess, then lock it in. The model guesses too, live, using only the same facts you can see.</p>';
+  drawScore();
+}
+function gameOut() { const g = GAME[gi], v = +$("gGuess").value; $("gOut").innerHTML = `${v}%<small>about ${usd(g.retail * v / 100)}</small>`; $("gGuess").setAttribute("aria-valuetext", `${v}% of retail`); }
+$("gGuess").addEventListener("input", gameOut);
+$("gReveal").addEventListener("click", async () => {
+  if (gLocked) { gi = (gi + 1) % GAME.length; return gameDraw(); }
+  const g = GAME[gi], guess = +$("gGuess").value;
+  gLocked = true; $("gGuess").disabled = true; $("gReveal").disabled = true;
+  $("gHead").textContent = "The model is thinking…"; $("gBody").innerHTML = "";
+  let m = null;
+  try {
+    const r = await predict({brand:g.brand, item_type:g.item_type, condition:g.condition, age_band:g.age_band, estimated_retail_price:g.retail});
+    if (r.ok) m = r.data.predicted_percentage;
+  } catch {}
+  const dy = Math.abs(guess - g.ratio), dm = m == null ? null : Math.abs(m - g.ratio);
+  let head;
+  if (dm == null) head = "Here's the real price";
+  else if (Math.abs(dy - dm) < 0.5) head = "Dead heat";
+  else if (dy < dm) { score.you++; head = dy <= 3 ? "Nailed it. You beat the model." : "You win this round"; }
+  else { score.model++; head = "The model wins this one"; }
+  const won = dm != null && dy < dm && Math.abs(dy - dm) >= 0.5;
+  score.streak = won ? (score.streak || 0) + 1 : (dm == null ? (score.streak || 0) : 0);
+  score.best = Math.max(score.best || 0, score.streak);
+  store.set("resalelab.score", score);
+  drawScore();
+  if (won) { confetti($("gHead")); if (score.streak >= 2) head += ` ${score.streak} in a row!`; }
+  $("gHead").textContent = head;
+  const row = (lab, v, cls = "") => v == null ? `<span class="lab">${lab}</span><span class="val muted">unavailable</span>`
+    : `<span class="lab ${cls}">${lab}</span><span class="val ${cls}">${usd(g.retail * v / 100)}<small>${pct(v)}</small></span>`;
+  const pin = (cls, v, t) => v == null ? "" : `<div class="pin ${cls}" style="left:${Math.min(100, Math.max(0, v))}%">${t}<i></i></div>`;
+  $("gBody").innerHTML = `<div class="rv">${row("Real asking price", g.ratio, "real")}${row("The model's guess", m)}${row("Your guess", guess)}</div>
+    <div class="track3" aria-hidden="true"><div class="ln"></div>${pin("real", g.ratio, "real")}${pin("model", m, "model")}${pin("you", guess, "you")}</div>
+    <p class="gnote">Off by: you ${dy.toFixed(1)} points${dm == null ? "" : `, the model ${dm.toFixed(1)} points`}. The model studied these listings while learning, so it has a small home-court advantage.</p>`;
+  $("gReveal").disabled = false; $("gReveal").textContent = "Next listing";
+});
+
+/* ---------- share link ---------- */
+function syncURL() {
+  const q = new URLSearchParams({b:S.brand, t:S.item_type, c:S.condition, p:String(S.estimated_retail_price || "")});
+  if (S.age_band) q.set("a", S.age_band);
+  history.replaceState(null, "", "?" + q.toString() + location.hash);
+}
+function readURL() {
+  const q = new URLSearchParams(location.search), b = q.get("b");
+  if (!b || !BRANDS[b]) return false;
+  S.brand = b;
+  S.item_type = BRANDS[b].types[q.get("t")] ? q.get("t") : Object.keys(BRANDS[b].types)[0];
+  S.condition = CONDS.some(c => c[0] === q.get("c")) ? q.get("c") : "Very Good";
+  S.age_band = AGE_BRANDS.includes(b) && AGES.some(a => a[0] === q.get("a")) ? q.get("a") : null;
+  const p = Number(q.get("p")); S.estimated_retail_price = Number.isFinite(p) && p > 0 ? p : 2000;
+  return true;
+}
+$("shareBtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(location.href); toast("Link copied"); }
+  catch { toast("Copy the address bar to share this tag"); }
+});
+function toast(t) { const n = $("toast"); n.textContent = t; n.classList.add("show"); clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove("show"), 1800); }
+
+
+
+/* ---------- tag buttons ---------- */
+function setTagButtons(on) { ["saveBtn", "closetBtn", "imgBtn", "flipBtn"].forEach(id => $(id).disabled = !on); }
+let lastWhat = null;
+
+/* ---------- flip the tag: the back shows how condition and age move the price ---------- */
+function flipTag(toBack) {
+  const tag = $("tag");
+  const swap = () => { tag.dataset.side = toBack ? "back" : "front"; if (toBack) renderBack(); };
+  if (reduce) { swap(); (toBack ? $("flipBack") : $("flipBtn")).focus(); return; }
+  tag.classList.add("flipping");
+  setTimeout(() => { swap(); tag.classList.remove("flipping"); (toBack ? $("flipBack") : $("flipBtn")).focus(); }, 200);
+}
+$("flipBtn").addEventListener("click", () => flipTag(true));
+$("flipBack").addEventListener("click", () => flipTag(false));
+function renderBack() {
+  if (!last) return;
+  const b = last.body, money = d => usd(b.estimated_retail_price * Math.abs(d) / 100);
+  $("bItem").textContent = `${b.brand} ${b.item_type.toLowerCase()}, ${usd(b.estimated_retail_price)} retail`;
+  if (!lastWhat || lastWhat.key !== JSON.stringify(b) || lastWhat.cv.some(v => v == null)) {
+    $("bBody").innerHTML = '<p class="t-range">Asking the model how condition and age change this piece…</p>';
+    return;
+  }
+  const ci = CONDS.findIndex(c => c[0] === b.condition), cur = lastWhat.cv[ci];
+  let html = '<div class="backh">If the condition changed</div><ul class="care">';
+  [...CONDS].reverse().forEach(([c]) => {
+    const i = CONDS.findIndex(x => x[0] === c), d = lastWhat.cv[i] - cur;
+    const cls = i === ci ? "here" : d > 0 ? "up" : "down";
+    const val = i === ci ? usd(last.price) : `${d > 0 ? "+" : "−"}${money(d)}`;
+    html += `<li class="${cls}"><span>${c}${i === ci ? " (now)" : ""}</span><b>${val}</b></li>`;
+  });
+  html += "</ul>";
+  if (AGE_BRANDS.includes(b.brand) && b.age_band && lastWhat.av.length) {
+    const ai = AGES.findIndex(a => a[0] === b.age_band);
+    if (ai < AGES.length - 1 && lastWhat.av[ai + 1] != null) {
+      const d = lastWhat.av[ai + 1] - lastWhat.av[ai];
+      html += `<div class="backh">As it gets older</div><ul class="care"><li class="${d < 0 ? "down" : "up"}"><span>Moving into ${AGES[ai + 1][1].toLowerCase()}</span><b>${d < 0 ? "−" : "+"}${money(d)}</b></li></ul>`;
+    }
+  }
+  html += `<ul class="tips"><li>Store it stuffed and in its dust bag, away from sun, so it stays ${b.condition === "Pristine" ? "Pristine" : "at its grade"}.</li><li>Keep the box, dust bag, receipt and any authenticity card. Buyers look for them.</li><li>Prices above come from the model; the tips are general care advice.</li></ul>`;
+  $("bBody").innerHTML = html;
+}
+
+/* ---------- save the tag as an image ---------- */
+async function tagImage() {
+  if (!last) return;
+  try { await document.fonts.ready; } catch {}
+  const b = last.body, p = last.pct, B = BRANDS[b.brand];
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), serif = '"Bodoni Moda", Didot, Georgia, serif', sans = '"Instrument Sans", Arial, sans-serif';
+  const C = {paper:"#f3f2f7", stock:"#fffdf8", line:"#e9e2d4", ink:"#1e1b2e", ink2:"#4a4659", ink3:"#77738a", ox:"#7a1f2b", gold:"#b8964f", track:"#ebe4d8"};
+  x.fillStyle = C.paper; x.fillRect(0, 0, W, H);
+  const x0 = 170, x1 = 910, y0 = 210, y1 = 1230, w = x1 - x0;
+  x.strokeStyle = C.ox; x.lineWidth = 4; x.beginPath();
+  x.moveTo(540, y0 + 62); x.bezierCurveTo(470, 150, 390, 90, 330, 30);
+  x.moveTo(540, y0 + 62); x.bezierCurveTo(610, 150, 690, 90, 750, 30); x.stroke();
+  x.save(); x.shadowColor = "rgba(30,27,46,.18)"; x.shadowBlur = 50; x.shadowOffsetY = 24;
+  x.beginPath(); x.moveTo(x0 + w * .18, y0); x.lineTo(x0 + w * .82, y0); x.lineTo(x1, y0 + 92); x.lineTo(x1, y1);
+  x.lineTo(x0, y1); x.lineTo(x0, y0 + 92); x.closePath(); x.fillStyle = C.stock; x.fill(); x.restore();
+  x.strokeStyle = C.line; x.lineWidth = 2; x.stroke();
+  x.beginPath(); x.arc(540, y0 + 62, 20, 0, Math.PI * 2); x.fillStyle = C.paper; x.fill(); x.lineWidth = 9; x.strokeStyle = "#efe7d6"; x.stroke();
+  x.textAlign = "center"; x.fillStyle = C.ink;
+  x.font = `500 66px ${serif}`; x.fillText(b.brand, 540, y0 + 200);
+  x.font = `400 30px ${sans}`; x.fillStyle = C.ink2; x.fillText(describe(b), 540, y0 + 252);
+  x.setLineDash([8, 8]); x.strokeStyle = C.line; x.lineWidth = 2; x.beginPath(); x.moveTo(x0 + 50, y0 + 300); x.lineTo(x1 - 50, y0 + 300); x.stroke(); x.setLineDash([]);
+  x.font = `400 30px ${sans}`; x.fillStyle = C.ink3; x.fillText("Likely asking price on resale", 540, y0 + 375);
+  x.font = `500 178px ${serif}`; x.fillStyle = C.ink; x.fillText(usd(last.price), 540, y0 + 550);
+  x.font = `600 34px ${sans}`; const t1 = pct(p), t2 = ` of ${usd(b.estimated_retail_price)} retail`;
+  const wt = x.measureText(t1).width; x.font = `400 34px ${sans}`; const wt2 = x.measureText(t2).width;
+  let sx = 540 - (wt + wt2) / 2; x.textAlign = "left";
+  x.font = `600 34px ${sans}`; x.fillStyle = C.ox; x.fillText(t1, sx, y0 + 615);
+  x.font = `400 34px ${sans}`; x.fillStyle = C.ink2; x.fillText(t2, sx + wt, y0 + 615);
+  const gx0 = x0 + 70, gx1 = x1 - 70, gy = y0 + 700, gw = gx1 - gx0, at = v => gx0 + gw * Math.max(0, Math.min(100, v)) / 100;
+  x.fillStyle = C.track; x.beginPath(); x.roundRect(gx0, gy, gw, 16, 8); x.fill();
+  x.fillStyle = "rgba(122,31,43,.18)"; x.beginPath(); x.roundRect(at(p - MAE), gy, at(p + MAE) - at(p - MAE), 16, 8); x.fill();
+  x.fillStyle = C.ink3; x.fillRect(at(B.median) - 2, gy - 14, 4, 44);
+  x.fillStyle = C.gold; x.fillRect(at(TOP) - 2, gy - 14, 4, 44);
+  x.beginPath(); x.arc(at(p), gy + 8, 20, 0, Math.PI * 2); x.fillStyle = C.ox; x.fill(); x.lineWidth = 6; x.strokeStyle = C.stock; x.stroke();
+  x.textAlign = "center"; x.font = `400 22px ${sans}`; x.fillStyle = C.ink3;
+  x.fillText(`typical ${b.brand}`, at(B.median), gy - 26); x.fillText("83.3% highest seen", at(TOP), gy + 66);
+  x.font = `400 28px ${sans}`; x.fillStyle = C.ink2;
+  x.fillText(`Most similar items list between ${usd(b.estimated_retail_price * Math.max(0, p - MAE) / 100)} and ${usd(b.estimated_retail_price * (p + MAE) / 100)}`, 540, y0 + 830);
+  x.font = `400 24px ${sans}`; x.fillStyle = C.ink3; x.fillText("An asking-price estimate from Rebag listings, not a sale price", 540, y1 - 100);
+  x.font = `500 30px ${serif}`; x.fillStyle = C.ox; x.fillText("resale lab  ·  resale-lab-d5.vercel.app", 540, y1 - 52);
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  const name = `resalelab-${b.brand}-${b.item_type}`.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".png";
+  const file = new File([blob], name, {type:"image/png"});
+  if (navigator.canShare && matchMedia("(pointer: coarse)").matches && navigator.canShare({files:[file]})) {
+    try { await navigator.share({files:[file], title:"My resale tag"}); return; } catch {}
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("Tag image saved");
+}
+$("imgBtn").addEventListener("click", tagImage);
+
+/* ---------- my closet ---------- */
+let closet = store.get("resalelab.closet", []);
+const SWATCH = ["var(--ox)", "var(--gold)", "var(--ink-2)", "#4e7d6b", "var(--bar)", "#a46b4f", "var(--ink-3)"];
+function addCloset() {
+  if (!last) return toast("Wait for the tag to get a price first");
+  closet.push({...last, id:Date.now()});
+  store.set("resalelab.closet", closet); drawCloset(); updateCtx();
+  toast(`Added ${last.body.brand} to your closet`);
+}
+$("closetBtn").addEventListener("click", addCloset);
+function drawCloset() {
+  const tot = closet.reduce((a, c) => a + c.price, 0), retail = closet.reduce((a, c) => a + c.body.estimated_retail_price, 0);
+  const lo = closet.reduce((a, c) => a + c.body.estimated_retail_price * Math.max(0, c.pct - MAE) / 100, 0);
+  const hi = closet.reduce((a, c) => a + c.body.estimated_retail_price * (c.pct + MAE) / 100, 0);
+  const box = $("ctotal");
+  if (!closet.length) {
+    box.innerHTML = `<h3>Your closet is empty</h3><p class="csub">Describe something you own on the Price it tab, then choose <b>Add to my closet</b> on the tag.</p>`;
+  } else {
+    const sorted = [...closet].sort((a, b) => b.price - a.price), top = sorted[0], share = top.price / tot * 100;
+    box.innerHTML = `<div class="csub">Your closet would likely list for about</div><div class="cbig">${usd(tot)}</div>
+      <div class="csub">${closet.length} piece${closet.length === 1 ? "" : "s"}, ${usd(retail)} at today's retail. Typical range ${usd(lo)} to ${usd(hi)}.</div>
+      <div class="stack" role="img" aria-label="Share of closet value by piece">${sorted.map((c, i) => `<span style="width:${c.price / tot * 100}%;background:${SWATCH[i % SWATCH.length]}"></span>`).join("")}</div>
+      <div class="slegend">${sorted.slice(0, 6).map((c, i) => `<span><i style="background:${SWATCH[i % SWATCH.length]}"></i>${c.body.brand} ${c.body.item_type.toLowerCase()} ${Math.round(c.price / tot * 100)}%</span>`).join("")}</div>
+      <p class="insight">${closet.length === 1 ? `Add more pieces to see which one carries your closet.` : `Your <b>${top.body.brand} ${top.body.item_type.toLowerCase()}</b> is doing the heavy lifting: <b>${Math.round(share)}%</b> of the value.`}</p>`;
+  }
+  const list = $("clist"); list.innerHTML = "";
+  closet.forEach((c, i) => {
+    const d = el("div", {className:"citem"}, `<div><div class="cb"></div><div class="ci"></div></div><div><div class="cp"></div><div class="cs"></div></div>`);
+    d.querySelector(".cb").textContent = c.body.brand; d.querySelector(".ci").textContent = describe(c.body);
+    d.querySelector(".cp").textContent = usd(c.price); d.querySelector(".cs").textContent = `${pct(c.pct)} of retail`;
+    const x = el("button", {type:"button", className:"cx", textContent:"Remove"});
+    x.setAttribute("aria-label", `Remove ${c.body.brand} ${c.body.item_type} from closet`);
+    x.addEventListener("click", () => { closet.splice(i, 1); store.set("resalelab.closet", closet); drawCloset(); updateCtx(); });
+    d.append(x); list.append(d);
+  });
+  const add = el("button", {type:"button", className:"slot"});
+  if (last) { add.innerHTML = `<b>+</b><span>Add ${last.body.brand} ${last.body.item_type.toLowerCase()}</span><small>The item on the tag right now, ${usd(last.price)} asking</small>`; add.addEventListener("click", addCloset); }
+  else { add.disabled = true; add.innerHTML = "<b>+</b><span>Add the current tag</span><small>Waiting for the tag to get a price.</small>"; }
+  add.style.minHeight = "110px"; list.append(add);
+}
+
+/* ---------- goal finder: lowest retail price that would likely list for the goal ---------- */
+let goalType = "Handbag", goalId = 0;
+["Handbag", "Accessory", "Jewelry", "Shoes", "Watch"].forEach(t => {
+  const c = el("button", {type:"button", className:"chip", textContent:t});
+  c.dataset.t = t; c.setAttribute("aria-pressed", String(t === goalType));
+  c.addEventListener("click", () => { goalType = t; document.querySelectorAll("#goalTypes .chip").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.t === t))); });
+  $("goalTypes").append(c);
+});
+[...CONDS].reverse().forEach(([c]) => $("goalCond").append(el("option", {value:c, textContent:c})));
+$("goalCond").value = "Excellent";
+async function askingAt(brand, type, cond, retail) {
+  const r = await predict({brand, item_type:type, condition:cond, age_band:null, estimated_retail_price:retail});
+  if (!r.ok || !r.data) throw new Error("predict failed");
+  return r.data.predicted_asking_price;
+}
+async function needFor(brand, type, cond, goal) {
+  const top = await askingAt(brand, type, cond, PRICE_MAX);
+  if (top < goal) return {brand, reach:false, best:top};
+  const bottom = await askingAt(brand, type, cond, PRICE_MIN);
+  if (bottom >= goal) return {brand, reach:true, retail:PRICE_MIN, asking:bottom};
+  let lo = Math.log(PRICE_MIN), hi = Math.log(PRICE_MAX), askHi = top;
+  for (let i = 0; i < 9; i++) {
+    const mid = (lo + hi) / 2, a = await askingAt(brand, type, cond, Math.round(Math.exp(mid)));
+    if (a >= goal) { hi = mid; askHi = a; } else lo = mid;
+  }
+  return {brand, reach:true, retail:Math.ceil(Math.exp(hi) / 10) * 10, asking:askHi};
+}
+$("goalForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const goal = Number($("goalAmt").value), cond = $("goalCond").value, type = goalType;
+  const bad = !Number.isFinite(goal) || goal < 100 || goal > 12000;
+  $("goalErr").textContent = bad ? "Enter a goal from $100 to $12,000." : ""; $("goalErr").classList.toggle("show", bad);
+  $("goalAmt").setAttribute("aria-invalid", String(bad));
+  if (bad) return;
+  const id = ++goalId, brands = Object.keys(BRANDS).filter(b => BRANDS[b].types[type]);
+  $("goalBtn").disabled = true; $("goalResults").innerHTML = "";
+  let done = 0;
+  $("goalStatus").textContent = `Searching ${brands.length} brands for a ${type.toLowerCase()} that lists for ${usd(goal)} or more…`;
+  const res = await Promise.all(brands.map(b => needFor(b, type, cond, goal)
+    .then(r => { done++; if (id === goalId) $("goalStatus").textContent = `Searched ${done} of ${brands.length} brands…`; return r; })
+    .catch(() => null)));
+  $("goalBtn").disabled = false;
+  if (id !== goalId) return;
+  const ok = res.filter(Boolean);
+  if (!ok.length) { $("goalStatus").textContent = "Couldn't reach the model. Try again in a moment."; return; }
+  const reach = ok.filter(r => r.reach).sort((a, b) => a.retail - b.retail), out = ok.filter(r => !r.reach);
+  const champ = reach.find(r => BRANDS[r.brand].types[type] >= FEW) || reach[0];
+  $("goalStatus").innerHTML = reach.length
+    ? `To likely list for <b>${usd(goal)}</b> or more as ${/^[aeiou]/i.test(cond) ? "an" : "a"} ${cond.toLowerCase()} ${type.toLowerCase()}, the cheapest start is <b>${champ.brand}</b> at about <b>${usd(champ.retail)}</b> retail. Click a brand to price it.`
+    : `No brand gets a ${type.toLowerCase()} to ${usd(goal)} within the $14,800 retail range the model knows. Try a lower goal.`;
+  [...reach, ...out].forEach((r, i) => {
+    const n = BRANDS[r.brand].types[type];
+    const card = el("button", {type:"button", className:"gcard" + (r === champ ? " win" : "") + (r.reach ? "" : " out")},
+      `<span class="rk">${r.reach ? i + 1 : "–"}</span><span class="gb"></span><span class="gv"></span>`);
+    card.querySelector(".gb").innerHTML = `${r.brand}<small>${n} ${type.toLowerCase()} listing${n === 1 ? "" : "s"}${n < FEW ? ", few examples" : ""}</small>`;
+    card.querySelector(".gv").innerHTML = r.reach
+      ? `<b>from ${usd(r.retail)}</b>retail, lists for about ${usd(r.asking)}`
+      : `<b>out of reach</b>tops out near ${usd(r.best)}`;
+    if (r.reach) card.addEventListener("click", () => { load({brand:r.brand, item_type:type, condition:cond, age_band:null, estimated_retail_price:r.retail}); openTab("price"); });
+    else card.disabled = true;
+    $("goalResults").append(card);
+  });
+});
+
+/* ---------- game extras: score, streak, confetti ---------- */
+function drawScore() {
+  $("scYou").textContent = score.you; $("scModel").textContent = score.model;
+  $("scStreak").textContent = score.streak || 0;
+  $("scBest").textContent = score.best ? `win streak (best ${score.best})` : "win streak";
+}
+function confetti(anchor) {
+  if (reduce) return;
+  const r = anchor.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + 10;
+  const colors = ["#7a1f2b", "#b8964f", "#e9c46a", "#4e7d6b", "#e57b8a", "#77738a"];
+  for (let i = 0; i < 70; i++) {
+    const p = el("span", {className:"confetti"});
+    p.style.background = colors[i % colors.length];
+    document.body.append(p);
+    const dx = (Math.random() - .5) * 520, up = -120 - Math.random() * 200, down = 260 + Math.random() * 260, rot = (Math.random() - .5) * 900;
+    p.animate([
+      {transform:`translate(${cx}px,${cy}px) rotate(0deg)`, opacity:1},
+      {transform:`translate(${cx + dx * .6}px,${cy + up}px) rotate(${rot / 2}deg)`, opacity:1, offset:.35},
+      {transform:`translate(${cx + dx}px,${cy + down}px) rotate(${rot}deg)`, opacity:0},
+    ], {duration:1300 + Math.random() * 700, easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish = () => p.remove();
+  }
+}
+
+/* ---------- evening mode ---------- */
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("themeBtn").setAttribute("aria-pressed", String(t === "dark"));
+  $("themeIcon").textContent = t === "dark" ? "☀" : "☾";
+  $("themeLbl").textContent = t === "dark" ? "Daytime mode" : "Evening mode";
+}
+$("themeBtn").addEventListener("click", () => {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  store.set("resalelab.theme", t); applyTheme(t);
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+  if (store.get("resalelab.theme", null) === null) applyTheme(e.matches ? "dark" : "light");
+});
+
+/* ---------- tabs ---------- */
+const TABS = ["price", "whatif", "showdown", "compare", "closet", "goal", "game"];
+function openTab(name, focus = false) {
+  if (!TABS.includes(name)) name = "price";
+  TABS.forEach(t => {
+    const on = t === name, tab = $("tab-" + t);
+    tab.setAttribute("aria-selected", String(on)); tab.tabIndex = on ? 0 : -1;
+    $("panel-" + t).hidden = !on;
+  });
+  if (focus) $("tab-" + name).focus();
+  if (location.hash.slice(1) !== name) history.replaceState(null, "", location.search + (name === "price" ? "" : "#" + name));
+  scrollTo({top:0, behavior:"auto"});
+}
+document.querySelectorAll(".tab").forEach(t => {
+  t.addEventListener("click", () => openTab(t.dataset.tab));
+  t.addEventListener("keydown", e => {
+    const i = TABS.indexOf(t.dataset.tab);
+    const go = {ArrowRight:i + 1, ArrowLeft:i - 1, Home:0, End:TABS.length - 1}[e.key];
+    if (go === undefined) return;
+    e.preventDefault(); openTab(TABS[(go + TABS.length) % TABS.length], true);
+  });
+});
+document.querySelectorAll(".ctxBtn").forEach(b => b.addEventListener("click", () => openTab("price")));
+function updateCtx() {
+  const txt = `${S.brand} ${S.item_type.toLowerCase()}, ${S.condition}, ${usd(S.estimated_retail_price || 0)} retail`;
+  document.querySelectorAll(".ctxItem").forEach(n => n.textContent = txt);
+  const badge = $("cmpBadge"); badge.hidden = !compare.length; badge.textContent = `${compare.length}/3`;
+  const cb = $("closetBadge"); cb.hidden = !closet.length; cb.textContent = closet.length;
+}
+
+/* ---------- falling items in the background, matched to the item type ---------- */
+const RAIN = {Handbag:["👜", "👛", "👝"], Jewelry:["💍", "💎", "📿"], Shoes:["👠", "👡", "👢"], Watch:["⌚", "⏱️"], Accessory:["🕶️", "👛", "🧣", "🎀"], Apparel:["👗", "🧥"]};
+let rainType = null, rainOn = store.get("resalelab.rain", true);
+function buildRain() {
+  const box = $("rain"); box.innerHTML = "";
+  const n = innerWidth < 600 ? 10 : 18;
+  for (let i = 0; i < n; i++) {
+    const sp = document.createElement("span");
+    const size = 20 + Math.random() * 26;
+    sp.style.left = (i / n * 100 + Math.random() * (100 / n)) + "%";
+    sp.style.fontSize = size + "px";
+    sp.style.setProperty("--d", (11 + Math.random() * 10).toFixed(1) + "s");
+    sp.style.setProperty("--delay", (-Math.random() * 20).toFixed(1) + "s");
+    sp.style.setProperty("--o", (0.16 + (size - 20) / 26 * 0.18).toFixed(2));
+    sp.style.setProperty("--dx", ((Math.random() - .5) * 120).toFixed(0) + "px");
+    sp.style.setProperty("--r0", ((Math.random() - .5) * 60).toFixed(0) + "deg");
+    sp.style.setProperty("--r1", ((Math.random() - .5) * 360).toFixed(0) + "deg");
+    box.append(sp);
+  }
+  rainType = null; updateRain();
+}
+function updateRain() {
+  const set = RAIN[S.item_type] || RAIN.Handbag;
+  $("rainIcon").textContent = set[0];
+  if (rainType === S.item_type) return;
+  const first = rainType === null; rainType = S.item_type;
+  const box = $("rain");
+  const fill = () => [...box.children].forEach((sp, i) => sp.textContent = set[i % set.length]);
+  if (first) return fill();
+  box.classList.add("swap");
+  setTimeout(() => { fill(); box.classList.remove("swap"); }, 400);
+}
+function setRain(on) {
+  rainOn = on; store.set("resalelab.rain", on);
+  document.body.classList.toggle("no-rain", !on);
+  $("rainBtn").setAttribute("aria-pressed", String(on));
+  $("rainLbl").textContent = on ? "Falling items on" : "Falling items off";
+}
+$("rainBtn").addEventListener("click", () => setRain(!rainOn));
+
+/* ---------- start ---------- */
+readURL();
+$("price").value = S.estimated_retail_price; $("priceSlider").value = S.estimated_retail_price;
+applyTheme(document.documentElement.dataset.theme || "light");
+buildRain(); setRain(rainOn); paint(); drawCompare(); drawCloset(); gameDraw(); health(); schedule(0);
+openTab(location.hash.slice(1) || "price");
+window.addEventListener("online", () => { health(); schedule(0); });
+</script>
+</body>
+</html>
